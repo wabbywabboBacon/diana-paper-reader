@@ -4,6 +4,10 @@ Reusable Codex skills and an offline reader for turning a scientific paper into
 a source-linked reading map. This package contains the current seven skills,
 their shared Python pipeline, reader source and synthetic examples.
 
+Diana aims to help people learn difficult papers faster and keep up with the pace
+of AI-assisted research. It makes the paper's ideas, methods and evidence easier
+to follow, while keeping the original source within reach.
+
 **No published paper, extracted paper text, figures, real-paper reading map,
 chat history, credentials or model weights are included.** The example is invented.
 
@@ -22,6 +26,14 @@ it is a format demonstration, not scientific evidence or an extraction benchmark
 
 Diana is an early release. Extraction quality depends on the model and scientific
 review, and full-paper runs can use substantial tokens.
+
+## Cost in practice
+
+The token use is still heavy. In the author's earlier runs, one full paper used
+roughly **20% of the weekly allowance on a $100 Pro plan**. The current version
+includes efficiency improvements, but its new per-paper usage has not yet been
+measured. Treat that figure as a personal reference point; paper length, model
+choice and the amount of correction all affect the cost.
 
 ## Use with Codex
 
@@ -45,6 +57,14 @@ Stage 03B remain separate.
 | 03B Local semantics | Semantic statements and groups |
 | 04 Paper links | Reviewed paper-wide connections, groups and ranks |
 | 05 Reading transfer | Reading JSON and offline reader |
+
+**Stage 04 is the detailed scientific map:** it connects the paper's claims,
+methods, findings and interpretations, retaining the smaller statements and their
+relationships. It is the structured output for further analysis or other tools.
+
+**Stage 05 is for human reading:** it turns that map into readable cards and views,
+with expandable details, definitions, equation explanations and source links.
+The reader lets you explore the structure without confronting the whole graph at once.
 
 The scripts compile and validate authored decisions. They do not replace model
 interpretation or scientific review. Running a new paper uses your agent's model
