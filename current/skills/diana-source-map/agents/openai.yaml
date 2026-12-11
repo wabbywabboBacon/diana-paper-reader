@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diana Source Map"
+  short_description: "Build source-faithful Stage 01 maps from scientific PDFs"
+  default_prompt: "Use $diana-source-map to capture an immutable evidence bundle and directly author a validated Diana Stage 01 source map."

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DianaSourceMap v0.5 formal Stage 01",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "status", "paper", "source", "sections", "blocks", "references", "figures", "tables", "supplementary", "warnings"],
+  "properties": {
+    "format": {"const": "DianaSourceMap"},
+    "schema_version": {"const": "0.5"},
+    "status": {"enum": ["clean", "incomplete"]},
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zotero_key", "title", "authors", "year", "journal", "doi", "item_type"],
+      "properties": {
+        "zotero_key": {"type": ["string", "null"]},
+        "title": {"type": ["string", "null"], "minLength": 1},
+        "authors": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "year": {"type": ["integer", "null"], "minimum": 1000, "maximum": 9999},
+        "journal": {"type": ["string", "null"], "minLength": 1},
+        "doi": {"type": ["string", "null"], "minLength": 1},
+        "item_type": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieval", "assembled_file", "full_text_available", "input_pdf", "zotero_key", "attachment_key", "total_pdf_pages", "citation_style", "extraction"],
+      "properties": {
+        "retrieval": {"const": "direct_pdf"},
+        "assembled_file": {"type": "string", "minLength": 1},
+        "full_text_available": {"type": "boolean"},
+        "input_pdf": {"type": "string", "minLength": 1},
+        "zotero_key": {"type": ["string", "null"]},
+        "attachment_key": {"type": ["string", "null"]},
+        "total_pdf_pages": {"type": "integer", "minimum": 1},
+        "citation_style": {"enum": ["superscript_numeric", "bracketed_numeric", "parenthetical_numeric", "author_year", "mixed", "unknown"]},
+        "extraction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "quality"],
+          "properties": {
+            "mode": {"enum": ["native_text", "ocr", "hybrid"]},
+            "quality": {"enum": ["verified", "provisional"]}
+          }
+        }
+      }
+    },
+    "sections": {"type": "array", "items": {"$ref": "#/$defs/section"}},
+    "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}},
+    "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+    "figures": {"type": "array", "items": {"$ref": "#/$defs/objectIndex"}},
+    "tables": {"type": "array", "items": {"$ref": "#/$defs/objectIndex"}},
+    "supplementary": {"type": "array", "items": {"type": "object"}},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "$defs": {
+    "section": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "order"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^S\\d+$"},
+        "title": {"type": "string", "minLength": 1},
+        "order": {"type": "integer", "minimum": 1}
+      }
+    },
+    "block": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "section_id", "kind", "order", "pages", "source_chunks", "text", "citations", "figure_refs", "table_refs", "supplement_refs", "uncertainty"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "section_id": {"type": "string", "pattern": "^S\\d+$"},
+        "kind": {"enum": ["heading", "paragraph", "caption", "table_caption", "table_note", "list_item", "equation", "other"]},
+        "order": {"type": "integer", "minimum": 1},
+        "pages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "source_chunks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^P\\d+$"}},
+        "text": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^REF\\d+$"}},
+        "figure_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^F\\d+$"}},
+        "table_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^T\\d+$"}},
+        "supplement_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^SUP[A-Z]+\\d+$"}},
+        "uncertainty": {"type": ["string", "null"]}
+      }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "number", "raw", "doi", "pages"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^REF\\d+$"},
+        "number": {"type": ["integer", "null"], "minimum": 1},
+        "raw": {"type": "string", "minLength": 1},
+        "doi": {"type": ["string", "null"], "minLength": 1},
+        "pages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "objectIndex": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "caption_block_id", "pages"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "caption_block_id": {"type": ["string", "null"]},
+        "pages": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1}}
+      }
+    }
+  }
+}

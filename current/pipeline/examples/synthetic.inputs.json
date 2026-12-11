@@ -1,0 +1,46 @@
+{
+  "source": {
+    "sections": [{"id": "S01", "title": "Methods"}, {"id": "S02", "title": "Results"}],
+    "blocks": [
+      {"id": "S01.P001", "section_id": "S01", "text": "The sample was measured."},
+      {"id": "S02.P001", "section_id": "S02", "text": "The measurement of the sample was 2 units."}
+    ]
+  },
+  "claims": {
+    "source_blocks": [{"block_id": "S01.P001"}, {"block_id": "S02.P001"}],
+    "claims": [
+      {"id": "A001", "natural": "The sample was measured.", "evidence": [{"block_id": "S01.P001"}]},
+      {"id": "A002", "natural": "The measurement of the sample was 2 units.", "evidence": [{"block_id": "S02.P001"}]}
+    ]
+  },
+  "local": {
+    "entries": [
+      {
+        "entry_id": "S01.P001.R1",
+        "label": "sample",
+        "meaning": "The object being measured.",
+        "mentions": [
+          {"from": "source", "block_id": "S01.P001", "start": 4, "end": 10, "text": "sample", "occurrence": 1},
+          {"from": "A001", "start": 4, "end": 10, "text": "sample", "occurrence": 1}
+        ]
+      },
+      {
+        "entry_id": "S02.P001.R1",
+        "label": "sample",
+        "meaning": "The measured object in the result.",
+        "mentions": [{"from": "A002", "start": 23, "end": 29, "text": "sample", "occurrence": 1}]
+      }
+    ]
+  },
+  "ground": {
+    "ground": [],
+    "mentions": [
+      {"entry_id": "S01.P001.R1", "from": "source", "block_id": "S01.P001", "start": 4, "end": 10,
+       "text": "sample", "occurrence": 1, "ground_ids": [], "binding": "local_only", "context": {"role": "measured object"}},
+      {"entry_id": "S01.P001.R1", "from": "A001", "start": 4, "end": 10,
+       "text": "sample", "occurrence": 1, "ground_ids": [], "binding": "local_only", "context": {"role": "measured object"}},
+      {"entry_id": "S02.P001.R1", "from": "A002", "start": 23, "end": 29,
+       "text": "sample", "occurrence": 1, "ground_ids": [], "binding": "local_only", "context": {"role": "measured object"}}
+    ]
+  }
+}

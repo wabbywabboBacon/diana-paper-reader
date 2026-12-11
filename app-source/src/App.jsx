@@ -1,0 +1,242 @@
+import React,{useState,useMemo,useEffect,useRef,useCallback} from 'react';
+import {ReactFlow,Background,Controls,MarkerType,useReactFlow} from '@xyflow/react';
+import {prepareData,scopeFor,familyIds,dataIdentity,nearestVisible} from './map-model.js';
+import {blocksFor,projectBlockEdges,edgeAxis} from './block-model.js';
+import {blockGeometry,arrangeBlocks,repairBlocks,placeExpandedFamily} from './block-layout.js';
+import {arrangeRankedBlocks,repairRankedBlock} from './ranked-layout.js';
+import {compressRankedEdges} from './ranked-display.js';
+import ReadingCard from './ReadingCard.jsx';
+import EquationStory from './EquationStory.jsx';
+import ReadingEdge from './ReadingEdge.jsx';
+import ConnectionHandles from './ConnectionHandles.jsx';
+import {useRoutedEdges} from './useRoutedEdges.js';
+import {arrange,dimensions,nearestFree} from './layout.js';
+export function ReadingBlock({data}){return <div className={'reading-block '+(data.block.parentId?'nested ':'')+(data.block.kind||'section')} style={{'--block-fill':data.fill,'--block-border':data.border}}><ConnectionHandles/><div className="block-heading" title="Drag to move this block">{data.block.label||'⋮⋮'}{data.block.arrangement&&data.block.arrangement!=='independent'&&(data.block.arrangement!=='sequence'||data.visibleStepCount>1)&&<small>{({sequence:'In order',simultaneous:'Together',either:'Either'})[data.block.arrangement]}</small>}</div>{data.block.introduction&&<p className="block-introduction">{data.block.introduction.text}</p>}</div>}
+const nodeTypes={reading:ReadingCard,block:ReadingBlock};
+const edgeTypes={reading:ReadingEdge};
+const initial=()=>({mode:'overview',section:'background',focusId:null,expanded:[],revealed:[],positions:{},faces:{},panels:{},viewport:null,direction:'DOWN'});
+const copy=value=>structuredClone(value);
+
+export default function App({initialPaper=null}){
+ const [raw,setRaw]=useState(initialPaper),[error,setError]=useState('');
+ const load=async event=>{
+   const file=event.target.files?.[0];if(!file)return;
+   try{const data=JSON.parse(await file.text());prepareData(data);setError('');setRaw(data)}catch(e){setError('Could not open reading file: '+e.message)}
+   event.target.value='';
+ };
+ if(!raw)return <div className="app"><header><div><small>DIANA · PAPER MAP</small><h1>Open a paper</h1><p>Choose a Diana reading-map JSON file to begin.</p><label className="button">Open paper<input type="file" accept="application/json,.json" onChange={load}/></label>{error&&<div className="error" role="alert">{error}</div>}</div></header></div>;
+ return <Paper key={dataIdentity(raw)} raw={raw} load={load} error={error} setError={setError}/>;
+}
+function Paper({raw,load,error,setError}){
+ const model=useMemo(()=>prepareData(raw),[raw]);
+ const identity=useMemo(()=>dataIdentity(raw),[raw]),storageKey='diana-map:family-v1:'+identity;
+ const [view,setView]=useState(initial),[history,setHistory]=useState([]),[undo,setUndo]=useState([]),[hydrated,setHydrated]=useState(null);
+ const [nodes,setNodes]=useState([]),[busy,setBusy]=useState(false),[query,setQuery]=useState('');
+ const [source,setSource]=useState(null),[selectedEdge,setSelectedEdge]=useState(null),[popup,setPopup]=useState(null),[pins,setPins]=useState([]);
+ const flow=useReactFlow(),viewRef=useRef(view),nodesRef=useRef(nodes),job=useRef(0),laidOut=useRef(''),dragStart=useRef(null),repairAnchor=useRef(null);
+ const focusAnchor=useRef(null),blockDrag=useRef(null);
+ viewRef.current=view;nodesRef.current=nodes;
+ const scopeKey=identity+'|'+[view.mode,view.section,view.focusId,...view.expanded,...(view.revealed||[])].join('|');
+ const scope=useMemo(()=>scopeFor(model,view),[model,view.mode,view.section,view.focusId,view.expanded,view.revealed]);
+ const blocks=useMemo(()=>blocksFor(model,view,scope),[model,view.mode,view.section,view.focusId,view.expanded,scope]);
+ const blocksRef=useRef(blocks);blocksRef.current=blocks;
+ const projected=useMemo(()=>{const projected=projectBlockEdges(scope,blocks);return model.ranks?compressRankedEdges(projected,blocks,model):projected},[scope,blocks,model]);
+ const selectedIds=new Set(selectedEdge?.members?.flatMap(e=>[e.source,e.target])||[]);
+ const currentScope=useRef(scopeKey);currentScope.current=scopeKey;
+ const clearTransient=()=>{setSource(null);setSelectedEdge(null);setPopup(null)};
+
+ useEffect(()=>{
+   let restored=initial();
+   try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){scopeFor(model,saved);restored={...restored,...saved}}}catch{}
+   job.current++;laidOut.current='';setView(restored);setHistory([]);setUndo([]);setPins([]);clearTransient();setHydrated(identity);
+   if(restored.viewport)flow.setViewport(restored.viewport);
+ },[identity]);
+ useEffect(()=>{if(hydrated===identity)try{localStorage.setItem(storageKey,JSON.stringify(view))}catch{}},[view,hydrated,identity]);
+
+ const remember=()=>setUndo(items=>[...items.slice(-24),copy(viewRef.current)]);
+ const navigate=(patch,anchorId=null)=>{
+   repairAnchor.current=null;
+   const anchor=nodesRef.current.find(n=>n.id===anchorId);
+   focusAnchor.current=anchor?{id:anchorId,position:{...anchor.position},viewport:flow.getViewport()}:null;
+   job.current++;setBusy(false);laidOut.current='';
+   setHistory(items=>[...items,copy({...viewRef.current,viewport:flow.getViewport()})]);
+   setUndo([]);setView({...initial(),faces:viewRef.current.faces,...patch});clearTransient();
+ };
+ const preview=ref=>{
+   const card=model.cards.get(ref.target);
+   setSelectedEdge(null);setPopup({type:'card',card,ref});
+ };
+ const focus=id=>navigate({mode:'focus',focusId:id},id);
+ const expand=id=>{
+   if(familyIds(model,id).length>5){navigate({mode:'branch',focusId:id},id);return;}
+   remember();repairAnchor.current=id;job.current++;
+   setView(v=>({...v,expanded:v.expanded.includes(id)?v.expanded.filter(k=>k!==id):[...v.expanded,id]}));
+ };
+ const togglePanel=(id,path,open)=>{repairAnchor.current=id;setView(v=>({...v,panels:{...v.panels,[id]:{...v.panels[id],[path]:open}}}))};
+ const callbacks=useRef({});callbacks.current={focus,expand,preview,togglePanel};
+ useEffect(()=>{
+   setNodes(previous=>{
+     const old=new Map(previous.map(n=>[n.id,n]));
+     return scope.ids.map((id,i)=>{
+       const prior=old.get(id),card=model.cards.get(id);
+       return {...prior,id,type:'reading',className:selectedIds.has(id)?'endpoint-highlight':'',dragHandle:'.card-heading',position:view.positions[id]||prior?.position||{x:(i%3)*400,y:Math.floor(i/3)*330},
+         data:{card,model,focused:view.mode==='focus'&&view.focusId===id,compact:view.mode==='overview',familyMember:blocks.some(b=>b.kind==='family'&&b.cardIds.includes(id)),horizontal:view.direction==='RIGHT',flipped:!!view.faces[id],expanded:view.expanded.includes(id),childrenVisible:card.children.every(child=>scope.ids.includes(child)),panels:view.panels[id]||{},
+           external:scope.external.filter(e=>e.card===id),internal:scope.internal.filter(e=>e.card===id),
+           onPanelToggle:(path,open)=>callbacks.current.togglePanel(id,path,open),
+           onFlip:()=>{repairAnchor.current=id;setView(v=>({...v,faces:{...v.faces,[id]:!v.faces[id]}}))},
+           onSource:()=>{setSelectedEdge(null);setSource(card)},onFocus:()=>callbacks.current.focus(id),onExpand:()=>callbacks.current.expand(id),
+           onTerm:g=>{setSelectedEdge(null);setPopup({type:'ground',ground:model.grounds.get(g)})},
+           onEquation:ref=>{setSelectedEdge(null);setSource(null);setPopup({type:'equation',...ref})},
+           onPreview:r=>callbacks.current.preview(r),onRelation:link=>setSelectedEdge({relation:link.relation,members:[link]})}};
+     });
+   });
+ },[model,scope,blocks,view.positions,view.faces,view.panels,view.direction,selectedEdge]);
+ const geometry=useMemo(()=>blockGeometry(blocks,nodes),[blocks,nodes]);
+ const blockNodes=useMemo(()=>geometry.map(b=>{const palette=[['#dceef4','#91bdcc'],['#e2eee3','#a0bba3'],['#e9e3f2','#b4a7ca'],['#f3e7d9','#cbb18f']];const owner=b.parentId||b.id;const hue=[...owner].reduce((s,c)=>s+c.charCodeAt(0),0)%palette.length;return {id:b.id,type:'block',position:{x:b.x,y:b.y},width:b.width,height:b.height,measured:{width:b.width,height:b.height},style:{width:b.width,height:b.height},zIndex:b.parentId?-1:-2,dragHandle:'.block-heading',selectable:false,data:{block:b,visibleStepCount:b.anchorId?(model.cards.get(b.anchorId)?.children||[]).filter(id=>b.cardIds.includes(id)).length:b.cardIds.length,fill:palette[hue][0],border:palette[hue][1]}}}),[geometry,model]);
+ const displayNodes=useMemo(()=>[...blockNodes,...nodes],[blockNodes,nodes]);
+ const displayedEdges=useMemo(()=>{
+   const inspection=(selectedEdge?.members||[]).filter(e=>scope.ids.includes(e.source)&&scope.ids.includes(e.target)).map(e=>({...e,id:'inspect:'+e.id,members:[e],inspecting:true}));
+   return [...projected.edges,...inspection];
+ },[projected,selectedEdge,scope]);
+ const baseEdges=useMemo(()=>displayedEdges.map(e=>({...e,autoPorts:true,axis:edgeAxis(e,blocks),sourceHandle:edgeAxis(e,blocks)==='RIGHT'?'source-right':'source-bottom',targetHandle:edgeAxis(e,blocks)==='RIGHT'?'target-left':'target-top',type:'reading',data:{record:e},
+   markerEnd:e.direction==='directed'?{type:MarkerType.ArrowClosed,width:15,height:15,color:'#688e9e'}:undefined,
+   style:{stroke:e.inspecting?'#bd7638':e.containment?'#7b75a3':'#4a8295',strokeWidth:e.inspecting?2.5:e.containment?2:1.8},
+   interactionWidth:18})),[displayedEdges,blocks]);
+ const {edges,routingPending,routingError,routingRequests,routingMs}=useRoutedEdges(displayNodes,baseEdges,view.direction,busy);
+ useEffect(()=>{if(routingError)setError(routingError)},[routingError]);
+
+ const performLayout=async(force=false)=>{
+   const expected=currentScope.current,token=++job.current;
+   if(!nodesRef.current.length)return;
+   setBusy(true);
+   try{
+     await new Promise(resolve=>setTimeout(resolve,90));
+     if(token!==job.current||expected!==currentScope.current)return;
+     const starting=nodesRef.current;
+     const heldViewport=flow.getViewport();
+     let next,direction=viewRef.current.direction;
+     const present=viewRef.current.positions;
+     const inlineExpansion=!force&&Object.keys(present).length&&repairAnchor.current;
+     if(inlineExpansion){
+       const anchor=starting.find(n=>n.id===repairAnchor.current)||starting[0];
+       const occupied=starting.filter(n=>present[n.id]);
+       const serial=model.cards.get(anchor.id)?.arrangement==='sequence';
+       let along=serial?anchor.position.x+dimensions(anchor).width+64:anchor.position.y;
+       for(const node of starting.filter(n=>!present[n.id])){
+         const desired={x:serial?along:anchor.position.x+dimensions(anchor).width+64,y:serial?anchor.position.y:along};
+         const after=p=>p.x>=desired.x&&p.y>=desired.y;
+         const position=nearestFree(node,occupied,desired,after);occupied.push({...node,position});
+         along=serial?position.x+dimensions(node).width+64:position.y+dimensions(node).height+24;
+       }
+       next=model.ranks?repairRankedBlock(occupied,blocksRef.current,anchor.id,model):blocksRef.current.some(b=>b.kind==='family'&&b.anchorId===anchor.id)?placeExpandedFamily(occupied,blocksRef.current,anchor.id,scope.edges):repairBlocks(occupied,blocksRef.current,anchor.id);
+     }else{
+       const visible=new Set(starting.map(n=>n.id));
+       const ordering=model.raw.logical_order?.map((e,i)=>({...e,id:'rank:'+i,source:nearestVisible(model,e.source,visible),target:nearestVisible(model,e.target,visible)})).filter(e=>e.source&&e.target&&e.source!==e.target)||[...scope.edges];
+       // Ownership and recorded sibling order guide positions only; neither is
+       // exported as a new scientific relationship.
+       ordering.push(...scope.edges.filter(e=>e.containment||e.direction==='directed'));
+       for(const id of visible){const c=model.cards.get(id),children=c.children.filter(child=>visible.has(child));if(c.arrangement==='sequence')children.slice(1).forEach((target,i)=>ordering.push({id:`sibling:${id}:${i}`,source:children[i],target}));}
+       next=model.ranks?arrangeRankedBlocks(starting,blocksRef.current,model):await arrangeBlocks(starting,ordering,blocksRef.current,arrange);direction='DOWN';
+       const held=focusAnchor.current||(force&&viewRef.current.focusId?{id:viewRef.current.focusId,position:starting.find(n=>n.id===viewRef.current.focusId)?.position,viewport:heldViewport}:null);
+       const moved=held&&next.find(n=>n.id===held.id);
+       if(moved&&held.position){const dx=held.position.x-moved.position.x,dy=held.position.y-moved.position.y;next=next.map(n=>({...n,position:{x:n.position.x+dx,y:n.position.y+dy}}));}
+     }
+     if(token!==job.current||expected!==currentScope.current)return;
+     repairAnchor.current=null;
+     setNodes(next);setView(v=>({...v,direction,positions:Object.fromEntries(next.map(n=>[n.id,n.position]))}));
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     if(token===job.current&&expected===currentScope.current){
+       if(inlineExpansion){await flow.setViewport(heldViewport);setView(v=>({...v,viewport:heldViewport}));return;}
+       const held=focusAnchor.current||(force&&viewRef.current.focusId?{viewport:heldViewport}:null);
+       if(held){focusAnchor.current=null;await flow.setViewport(held.viewport);setView(v=>({...v,viewport:held.viewport}));return;}
+       const box=document.querySelector('main').getBoundingClientRect();
+       const bounds=[...next.map(n=>({...n.position,...dimensions(n)})),...blockGeometry(blocksRef.current,next)];
+       const left=Math.min(...bounds.map(n=>n.x)),top=Math.min(...bounds.map(n=>n.y));
+       const right=Math.max(...bounds.map(n=>n.x+n.width)),bottom=Math.max(...bounds.map(n=>n.y+n.height));
+       const zoom=Math.max(.12,Math.min(.95,(box.width-100)/(right-left),(box.height-130)/(bottom-top)));
+       const viewport={x:box.width/2-(left+right)/2*zoom,y:box.height/2-(top+bottom)/2*zoom,zoom};
+       const anchor=next.find(n=>n.id===viewRef.current.focusId);
+       if(anchor&&(viewport.x+anchor.position.x*zoom<20||viewport.x+(anchor.position.x+dimensions(anchor).width)*zoom>box.width-20||viewport.y+anchor.position.y*zoom<50||viewport.y+(anchor.position.y+dimensions(anchor).height)*zoom>box.height-20)){
+         viewport.x=box.width*.35-(anchor.position.x+dimensions(anchor).width/2)*zoom;
+         viewport.y=box.height/2-(anchor.position.y+dimensions(anchor).height/2)*zoom;
+       }
+       await flow.setViewport(viewport);setView(v=>({...v,viewport}));
+     }
+   }catch(e){if(token===job.current)setError('Could not arrange this view: '+e.message)}
+   finally{if(token===job.current)setBusy(false)}
+ };
+ useEffect(()=>{
+   if(hydrated!==identity||!nodes.length||nodes.length!==scope.ids.length||nodes.some(n=>!scope.ids.includes(n.id))||nodes.some(n=>!n.measured?.height)||laidOut.current===scopeKey)return;
+   laidOut.current=scopeKey;
+   if(nodes.every(n=>viewRef.current.positions[n.id])){
+     if(viewRef.current.viewport)flow.setViewport(viewRef.current.viewport);return;
+   }
+   performLayout();
+ },[nodes,scopeKey,hydrated]);
+ const onNodesChange=useCallback(changes=>{
+   setNodes(old=>{
+     let next=changes.applyTo(old);
+     const resized=[...changes].find(c=>c.type==='dimensions'&&next.some(n=>n.id===c.id));
+     if(resized&&repairAnchor.current&&next.every(n=>n.measured?.height)&&next.every(n=>viewRef.current.positions[n.id])){
+       next=model.ranks?repairRankedBlock(next,blocksRef.current,repairAnchor.current||resized.id,model):repairBlocks(next,blocksRef.current,repairAnchor.current||resized.id);repairAnchor.current=null;
+       if(next.some(n=>{const p=viewRef.current.positions[n.id];return p.x!==n.position.x||p.y!==n.position.y}))queueMicrotask(()=>setView(v=>({...v,positions:Object.fromEntries(next.map(n=>[n.id,n.position]))})));
+     }
+     return next;
+   });
+ },[model]);
+ const back=()=>{
+   repairAnchor.current=null;
+   focusAnchor.current=null;
+   job.current++;setBusy(false);laidOut.current='';const previous=history.at(-1);if(!previous)return;
+   setHistory(h=>h.slice(0,-1));setUndo([]);setView(previous);clearTransient();if(previous.viewport)flow.setViewport(previous.viewport);
+ };
+ const tidy=()=>{remember();performLayout(true)};
+ const undoLayout=()=>{job.current++;setBusy(false);focusAnchor.current=null;const previous=undo.at(-1);if(!previous)return;setUndo(u=>u.slice(0,-1));setView(previous);if(previous.viewport)flow.setViewport(previous.viewport)};
+ const inspectConnection=record=>{
+   setSource(null);setSelectedEdge(record);
+   const ids=[...new Set((record.members||[]).flatMap(e=>[e.source,e.target]))];
+   if(ids.some(id=>!scope.ids.includes(id))){repairAnchor.current=record.sourceCards?.[0]||scope.ids[0];setView(v=>({...v,revealed:[...new Set([...(v.revealed||[]),...ids])]}));}
+ };
+ const download=(value,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ const matches=useMemo(()=>{
+   const q=query.trim().toLowerCase();if(!q)return[];
+   const ids=new Set();for(const c of raw.claims)if((c.id+' '+c.original).toLowerCase().includes(q))c.card_ids.forEach(id=>ids.add(id));
+   for(const c of raw.cards)if((c.title+' '+c.natural).toLowerCase().includes(q))ids.add(c.id);
+   return [...ids].map(id=>model.cards.get(id));
+ },[query,model]);
+ useEffect(()=>{window.__dianaSnapshot=()=>({view:copy(viewRef.current),scope:copy(scope),blocks:copy(geometry),displayEdges:copy(displayedEdges),nodes:nodesRef.current.map(({id,position,measured})=>({id,position,measured})),routes:edges.map(e=>({id:e.id,source:e.source,target:e.target,...e.data.route})),busy,routingPending,routingRequests,routingMs,identity});return()=>delete window.__dianaSnapshot},[scope,geometry,displayedEdges,edges,busy,routingPending,routingRequests,routingMs,identity]);
+ const hasSidebar=!!(source||selectedEdge||popup||pins.length);
+ return <div className="app"><header><div><small>DIANA · PAPER MAP</small><h1>{raw.paper.title}</h1></div><nav aria-label="Map views">
+   <button aria-pressed={view.mode==='overview'} onClick={()=>navigate(initial())}>Overview</button>
+   {['background','methods','results','discussion'].filter(p=>raw.roots[p]?.length).map(part=><button aria-pressed={view.mode==='section'&&view.section===part} key={part} onClick={()=>navigate({mode:'section',section:part})}>{part[0].toUpperCase()+part.slice(1)}</button>)}
+   <button onClick={back} disabled={!history.length}>Back</button><button onClick={undoLayout} disabled={!undo.length}>Undo</button><button onClick={tidy} disabled={busy}>Tidy</button>
+   <input aria-label="Search cards or claims" placeholder="Find a claim…" value={query} onChange={e=>setQuery(e.target.value)}/>
+   <label className="button">Open paper<input type="file" accept="application/json,.json" onChange={load}/></label>
+   <button onClick={()=>download(raw,raw.paper.id+'.reading.json')}>Save paper</button>
+ </nav></header>{error&&<div className="error" role="alert">{error} <button onClick={()=>setError('')}>Dismiss</button></div>}
+ <div className="workspace"><main><div className="scope">{scope.title}</div>
+ {query&&<div className="search" role="dialog" aria-label="Search results"><button onClick={()=>setQuery('')}>Close search</button>{matches.length?matches.map(card=><button key={card.id} onClick={()=>{focus(card.id);setQuery('')}}>{card.title}</button>):<p>No matching cards or claims.</p>}</div>}
+ <ReactFlow nodes={displayNodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} minZoom={.12} maxZoom={1.7} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null}
+   onNodeDragStart={(_,node)=>{job.current++;dragStart.current=copy(viewRef.current);blockDrag.current=node.type==='block'?{origin:{...node.position},ids:node.data.block.cardIds,positions:copy(viewRef.current.positions)}:null;}}
+   onNodeDrag={(_,node)=>{const drag=blockDrag.current;if(!drag)return;const dx=node.position.x-drag.origin.x,dy=node.position.y-drag.origin.y;setView(v=>({...v,positions:{...v.positions,...Object.fromEntries(drag.ids.filter(id=>drag.positions[id]).map(id=>[id,{x:drag.positions[id].x+dx,y:drag.positions[id].y+dy}]))}}));}}
+   onNodeDragStop={(_,node)=>{const before=dragStart.current;if(before)setUndo(u=>[...u.slice(-24),before]);dragStart.current=null;if(node.type!=='block')setView(v=>({...v,positions:{...v.positions,[node.id]:node.position}}));blockDrag.current=null;}}
+   onMoveEnd={(_,viewport)=>setView(v=>({...v,viewport}))} onEdgeClick={(_,edge)=>inspectConnection(edge.data.record)}>
+   <Background color="#c2dce4" gap={24} size={1}/><Controls showInteractive={false}/>
+ </ReactFlow>{busy&&<div className="loading" role="status">Arranging the map…</div>}</main>
+ {hasSidebar&&<aside aria-label="Source and references"><button onClick={()=>{clearTransient();setPins([]);setView(v=>({...v,revealed:[]}))}}>Close panel</button>
+   {source&&<section><h2>Source</h2><p>{source.title}</p>{source.source_refs.map(id=>{const s=model.sources.get(id);return <blockquote key={id}>{s.text}<footer>{id} · page {s.pages?.join(', ')}</footer></blockquote>})}</section>}
+   {selectedEdge&&<section><h2>{selectedEdge.containment?'Belongs to':selectedEdge.relation}</h2>{selectedEdge.containment?<p>This branch shows ownership, rather than an additional scientific claim.</p>:selectedEdge.members.map(link=><div key={link.id}><p>{model.cards.get(link.source).title} <b>→</b> {model.cards.get(link.target).title}</p><p>{link.relation}</p><details><summary>Evidence</summary><p>{link.basis}</p><p>{link.claim_ids?.join(', ')}</p>{link.source_refs?.map(id=><button key={id} onClick={()=>setSource({title:link.relation,source_refs:[id]})}>{id}</button>)}</details></div>)}</section>}
+   {popup&&<section><div className="actions">{popup.returnTo&&<button onClick={()=>setPopup(popup.returnTo)}>Back to equation</button>}<button onClick={()=>{setPins(p=>[...p,popup]);setPopup(null)}}>Pin</button><button onClick={()=>setPopup(null)}>Close preview</button></div><Preview item={popup} focus={focus} model={model} showSource={setSource} showGround={id=>setPopup({type:'ground',ground:model.grounds.get(id),returnTo:popup.type==='equation'?popup:popup.returnTo})}/></section>}
+   {pins.map((pin,i)=><section key={i}><button onClick={()=>setPins(p=>p.filter((_,j)=>j!==i))}>Unpin</button><Preview item={pin} focus={focus} model={model} showSource={setSource} showGround={id=>setPopup({type:'ground',ground:model.grounds.get(id),returnTo:pin.type==='equation'?pin:pin.returnTo})}/></section>)}
+ </aside>}</div></div>;
+}
+export function GroundDefinition({ground:g}){
+ return <><p>{g.definition}</p>{g.reading_help?.explanation&&<p>{g.reading_help.explanation}</p>}{g.reading_help?.example&&<p><strong>Example (illustration): </strong>{g.reading_help.example}</p>}</>;
+}
+export function Preview({item,focus,model,showGround,showSource}){
+ if(item.type==='equation')return <EquationStory story={model.equationStories?.get(item.story_id)} stepId={item.step_id} showGround={showGround} showSource={showSource}/>;
+ if(item.type==='ground'){const g=item.ground;if(!g)return <p>Definition unavailable.</p>;return <><h2>{g.name}</h2><GroundDefinition ground={g}/>{g.definition_refs?.map((r,i)=><button key={i} onClick={()=>showGround(r.ground_id)}>{r.text}</button>)}</>}
+ const c=item.card,ref=item.ref;
+ if(ref?.ground_ids?.length||ref?.local_refs?.length)return <><h2>{ref.label}</h2>{[...new Set(ref.ground_ids||[])].map(id=>{const g=model.grounds.get(id);return g&&<section key={id}><h3>{g.name}</h3><GroundDefinition ground={g}/><button onClick={()=>showGround(id)}>Full definition</button></section>})}{ref.local_note&&<p><strong>In this paper: </strong>{ref.local_note}</p>}{[...new Map((ref.local_refs||[]).filter(r=>model.cards.has(r.target)).map(r=>[r.target,r])).values()].map(r=>{const target=model.cards.get(r.target);return <section key={r.target}><h3>{target.title||r.label}</h3>{!ref.ground_ids?.length&&<p>{target.natural}</p>}<button onClick={()=>focus(r.target)}>Focus here</button></section>;})}</>;
+ return <><h2>{ref?.label||c?.title||'Local reference'}</h2><p>{ref?.meaning||c?.natural||'The local reference is retained; a procedure card has not yet been assigned.'}</p>{c&&<><small>{ref?.meaning?'Related procedure':'Connected card'}</small><p>{c.title}</p><button onClick={()=>focus(c.id)}>Focus here</button></>}</>;
+}

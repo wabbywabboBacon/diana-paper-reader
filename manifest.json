@@ -1,0 +1,892 @@
+{
+  "release": "diana-public-20261211",
+  "date": "2026-12-11",
+  "license": "MIT with third-party notices",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 156,
+      "sha256": "d81c2eff89563458e45e6a9647653a44f37815e7f54b0abd54836e899a5b3efe"
+    },
+    {
+      "path": "app-source/build.mjs",
+      "bytes": 2510,
+      "sha256": "2a97e4bf01c930725187811c186ea5328eba099e00727ee4a436e96f48106524"
+    },
+    {
+      "path": "app-source/package-lock.json",
+      "bytes": 26511,
+      "sha256": "a40034bd237477f0378478d9d4e24d0c8bf9de5cfd84460c646b0d9644ee732e"
+    },
+    {
+      "path": "app-source/package.json",
+      "bytes": 411,
+      "sha256": "38f23209e1ac8f611682bb1356ae892e8e56692320ca6d0d1d371faee5d57cda"
+    },
+    {
+      "path": "app-source/qa-route-quality.mjs",
+      "bytes": 2860,
+      "sha256": "f2d65c7a02e121f744042ecc61c07d77eb68c05e575e4c05da670b100dc5779c"
+    },
+    {
+      "path": "app-source/src/App.jsx",
+      "bytes": 24756,
+      "sha256": "643b36b4c93224d88277e8f402f0fef0c6a06df8cab2cbc37ee95160908254e6"
+    },
+    {
+      "path": "app-source/src/block-layout.js",
+      "bytes": 9805,
+      "sha256": "7b85fd225e4810ff5582f0c197220f4263f04d39fc1b7a6c09d0333245212f0a"
+    },
+    {
+      "path": "app-source/src/block-model.js",
+      "bytes": 6919,
+      "sha256": "b4b4e7e6a7ae528a13e012e9ec8fa070f8ff6a4aa996a9657dfbd3e28657fafa"
+    },
+    {
+      "path": "app-source/src/ConnectionHandles.jsx",
+      "bytes": 429,
+      "sha256": "8cd94455ad3b24707ab806634b6d44452900e676a027e549092c5ceb93a453d2"
+    },
+    {
+      "path": "app-source/src/detail-presentation.js",
+      "bytes": 11571,
+      "sha256": "7cc2e3267a67954a2bcde59562a04082ae691302ca91b3b6ae68838f8aff8bb1"
+    },
+    {
+      "path": "app-source/src/detail-structure.css",
+      "bytes": 2503,
+      "sha256": "6bf54c0380d606a1f7c1a2417463b6e2717a2de0fd22da7b355b2b10e6cc00bb"
+    },
+    {
+      "path": "app-source/src/DetailConnections.jsx",
+      "bytes": 3967,
+      "sha256": "7c6391fd98e19b8917ad200b1a486d445a8ea3f8455eaaeccac614aa0edd55a5"
+    },
+    {
+      "path": "app-source/src/elk-worker.js",
+      "bytes": 243,
+      "sha256": "c009c7b9a408d61c1b7188deda1e9318d5b74f5f64c83672cf3345108a051313"
+    },
+    {
+      "path": "app-source/src/equation-stories.js",
+      "bytes": 6094,
+      "sha256": "7b57ba2e17f70aa9b286bfa77711efe13151c327a587377a251760351ce33e38"
+    },
+    {
+      "path": "app-source/src/equation-story.css",
+      "bytes": 2086,
+      "sha256": "6c8406c058c4d1d51fa3e9d2e67b8e17ff7bc53c64f602b9aca2d537edcc0e63"
+    },
+    {
+      "path": "app-source/src/EquationMath.jsx",
+      "bytes": 1736,
+      "sha256": "399cec90719886d9aac245fd421f2c0eede7bec1b43969cf4d55ef8b9b8f3391"
+    },
+    {
+      "path": "app-source/src/EquationStory.jsx",
+      "bytes": 2703,
+      "sha256": "39d36804ec30e142c5a675b14ec6350d10f21f89e5e66c7c85a3211424344d70"
+    },
+    {
+      "path": "app-source/src/expression-parts.js",
+      "bytes": 3887,
+      "sha256": "f54a51c3cd2e7b3639c33e3dce431c015caebbff07948bc0378686b2e41c6506"
+    },
+    {
+      "path": "app-source/src/generic.jsx",
+      "bytes": 416,
+      "sha256": "149ea231ae9083daafbae1bdb932fb4372a7b901e265b54b9c31ad3febbcffbf"
+    },
+    {
+      "path": "app-source/src/layout.js",
+      "bytes": 4606,
+      "sha256": "3357ffd3259aed7351afd3aff76a67b344d9d0a6b202f85bf5c9dcb8118bd570"
+    },
+    {
+      "path": "app-source/src/main.jsx",
+      "bytes": 416,
+      "sha256": "149ea231ae9083daafbae1bdb932fb4372a7b901e265b54b9c31ad3febbcffbf"
+    },
+    {
+      "path": "app-source/src/map-model.js",
+      "bytes": 14237,
+      "sha256": "f6137d0a83f62b3d9e79e4c0cb02158eea9fca43071ff00982967274cb1dc953"
+    },
+    {
+      "path": "app-source/src/peer-row-order.js",
+      "bytes": 2807,
+      "sha256": "e8b6f7691fbf01233f75d2d6b73148f4748e5bf490a252f1698a1f4ebc45b4b4"
+    },
+    {
+      "path": "app-source/src/rank-model.js",
+      "bytes": 11149,
+      "sha256": "a35b9e7ef7804605428a870a616a91fd17e290fb8c8919ad6756cdff6e626cb6"
+    },
+    {
+      "path": "app-source/src/ranked-display.js",
+      "bytes": 4941,
+      "sha256": "f14591342db955ba1b1d3fdb709f4e89e399e9016e3ab377af1ef09da068e10f"
+    },
+    {
+      "path": "app-source/src/ranked-layout.js",
+      "bytes": 9968,
+      "sha256": "7258f13edb5d8c27ebc883d6841783ce968210b939d25818104996a1e907c58a"
+    },
+    {
+      "path": "app-source/src/ReadingCard.jsx",
+      "bytes": 10226,
+      "sha256": "9a65882d310bb272c2d6ee203c5eb76d37556162f1ca4ad04ff9ef2750687c91"
+    },
+    {
+      "path": "app-source/src/ReadingEdge.jsx",
+      "bytes": 711,
+      "sha256": "274940d26b2155309f5a4b27c67e66b240e59ca9f1a0773386989a8dc6b46a7a"
+    },
+    {
+      "path": "app-source/src/routing-worker.js",
+      "bytes": 569,
+      "sha256": "91649bb993a008aca8089ea5c4c0a3983b42fef5a40275fa646460be756d992b"
+    },
+    {
+      "path": "app-source/src/routing.js",
+      "bytes": 17764,
+      "sha256": "b68e6dfcba32dbfe88513ce6dc19ce2b6261ba5b3a9649b90fabb505a98542f5"
+    },
+    {
+      "path": "app-source/src/semantic-line.js",
+      "bytes": 1261,
+      "sha256": "faff53550c41357347c10d3c013150ade7281f8e442b90964f6c0ed8c0462d9c"
+    },
+    {
+      "path": "app-source/src/style.css",
+      "bytes": 9875,
+      "sha256": "2ea4bf79517e9332687cae250ea08887e1c7efd34dbf7b414feead26b648631c"
+    },
+    {
+      "path": "app-source/src/useRoutedEdges.js",
+      "bytes": 2735,
+      "sha256": "baa1f4521a5a4604fd1ac017a1ab2f48ea834022fe4bfd7ebac12323bc86d1cc"
+    },
+    {
+      "path": "app-source/tests/block-layout.test.mjs",
+      "bytes": 5088,
+      "sha256": "e5f1dac3b5b9f95eca0fc731d0ececb0fced2100cb5aee073bdfaf7a3a4ac13a"
+    },
+    {
+      "path": "app-source/tests/block-model.test.mjs",
+      "bytes": 2654,
+      "sha256": "e8ebaad00972f9f5229b2f1fda44ab0427d09f962ae0d523768fe112d790142f"
+    },
+    {
+      "path": "app-source/tests/detail-presentation.test.mjs",
+      "bytes": 16374,
+      "sha256": "350e52ff025b8812c4800dfd335f5cb844d034f28984aa289939bc89d78e5ab4"
+    },
+    {
+      "path": "app-source/tests/equation-math.test.mjs",
+      "bytes": 2551,
+      "sha256": "61bc53dd99f964bd91100c023124135c46d4b5cb408a1b6630b800e511c4f02d"
+    },
+    {
+      "path": "app-source/tests/equation-stories.test.mjs",
+      "bytes": 4500,
+      "sha256": "70054774a8a6279d0c5bb1d9077e83d67684c5fc6bb42437d6377f44d5a00cd4"
+    },
+    {
+      "path": "app-source/tests/expression-parts.test.mjs",
+      "bytes": 6936,
+      "sha256": "67ff95b96c8019219e42ef397a0c110f2473823042765394f41d95c3148bba8e"
+    },
+    {
+      "path": "app-source/tests/map-model.test.mjs",
+      "bytes": 14465,
+      "sha256": "bd00f3216c321c237082f734f1de2b00b795da87085fa015920f042993118d30"
+    },
+    {
+      "path": "app-source/tests/peer-row-order.test.mjs",
+      "bytes": 2431,
+      "sha256": "6296599d6e40cfedb22384b6c4cf10ae73d0504ae91140adcb5a3763ea31bc0c"
+    },
+    {
+      "path": "app-source/tests/rank-model.test.mjs",
+      "bytes": 5970,
+      "sha256": "547a693749fcdd70717673b41b846a42acda006fe5ea6f6d25d4d0992da46178"
+    },
+    {
+      "path": "app-source/tests/ranked-display.test.mjs",
+      "bytes": 5430,
+      "sha256": "6e64658c425d42ad97bcc8f9697cad712ea12dacdb3a0e962bed5e2c5df2230b"
+    },
+    {
+      "path": "app-source/tests/ranked-layout.test.mjs",
+      "bytes": 13259,
+      "sha256": "f9ab8ba4ba36e079a554e907a51e6d46f1c8d0c3a156c067cf32af44fe1fe0d7"
+    },
+    {
+      "path": "app-source/tests/reader-review-selection.test.mjs",
+      "bytes": 1346,
+      "sha256": "1a9a2a59c6bd15a24ff5a205b9be325c35c11e8ff8d5a415e69d127941a53b1a"
+    },
+    {
+      "path": "app-source/tests/reading-card.test.mjs",
+      "bytes": 8504,
+      "sha256": "7c7f3f60456428577f401829e1fffc51170db836980c8b1edb94978ee190e81d"
+    },
+    {
+      "path": "app-source/tests/reading-help.test.mjs",
+      "bytes": 5810,
+      "sha256": "18f912222b426bf8d074007f9d63e022b8526414689d0c78b9d68aa88797d1f6"
+    },
+    {
+      "path": "app-source/tests/routing.test.mjs",
+      "bytes": 10626,
+      "sha256": "a747a8a7108baeee99c5d35190d1a5f8f94623cf9f827f6f77d978d75dfa9d4a"
+    },
+    {
+      "path": "current/CHANGELOG.md",
+      "bytes": 327,
+      "sha256": "412186aafa66d70b47d8a637d9df2ac2cfb3856aceffadf1aa7bff9d8d7a9ca4"
+    },
+    {
+      "path": "current/CORE_RULES.md",
+      "bytes": 5652,
+      "sha256": "c84197f4181f2c8b917dfae58c3f5ef537669588e0aefe7a1412a0f9a3aca8d9"
+    },
+    {
+      "path": "current/pipeline/__init__.py",
+      "bytes": 109,
+      "sha256": "72a35b4251ff8f56afaea56248444cfb867738b1b6bffdc29ebc031463637e90"
+    },
+    {
+      "path": "current/pipeline/agent_inputs.py",
+      "bytes": 18009,
+      "sha256": "acac03e63651c52bb52dcb002ecd5905dada950cbcfd40b5d670512196ccb212"
+    },
+    {
+      "path": "current/pipeline/AUTHORING.md",
+      "bytes": 13768,
+      "sha256": "2d82756c6849c39e0f2d8235fcc55c3792bf7b2845bd363169210f0222649485"
+    },
+    {
+      "path": "current/pipeline/combined.py",
+      "bytes": 13363,
+      "sha256": "d9a97b6f2fd038bbc3dae13c2c43286d674c417a36fb4dd758de6b9a1307538c"
+    },
+    {
+      "path": "current/pipeline/common.py",
+      "bytes": 12288,
+      "sha256": "8e06df54d3c9e1b5b25899c0222bfecc3be3ab5e66d1d0005f5795b02ba68179"
+    },
+    {
+      "path": "current/pipeline/diana.py",
+      "bytes": 8376,
+      "sha256": "d0da37c70bf3599744544bc459766129852dffead409c4a11de65804144f4fb2"
+    },
+    {
+      "path": "current/pipeline/examples/03b.decisions.json",
+      "bytes": 2210,
+      "sha256": "cc7254fa130c42a8ae0ec747b73f72f685c3e11055249baf9b95edd72bfe0cfc"
+    },
+    {
+      "path": "current/pipeline/examples/04.decisions.json",
+      "bytes": 2851,
+      "sha256": "2a9a17e2e1fc2c5df0378ad4e48fac0efeaf3a6a2989a1e6fbbcef2dd482d79f"
+    },
+    {
+      "path": "current/pipeline/examples/README.md",
+      "bytes": 246,
+      "sha256": "579aeabeefdaeec50df30d69290e6094c0c807839fa2d7fa3b60fdd326194c1d"
+    },
+    {
+      "path": "current/pipeline/examples/synthetic.inputs.json",
+      "bytes": 1965,
+      "sha256": "d20ff57041e905e480499c3b9277ad849a0049a6c3a2bcc40eeef6d6ad17bd60"
+    },
+    {
+      "path": "current/pipeline/links.py",
+      "bytes": 18464,
+      "sha256": "7cfd52173390df6f25d2bea806fac7ce411d5563d1c93922805b231d3ed460f1"
+    },
+    {
+      "path": "current/pipeline/native.py",
+      "bytes": 8436,
+      "sha256": "1bbeb784375797a6e7e4de02f77a7b70ca851ef3664cb60b01e95833e853f191"
+    },
+    {
+      "path": "current/pipeline/ranking.py",
+      "bytes": 12531,
+      "sha256": "acb8f00dcc6aeec40647371e306bc8650987fa701f3172c724dc50dffc1c627a"
+    },
+    {
+      "path": "current/pipeline/READING.md",
+      "bytes": 18603,
+      "sha256": "04bb34c0398613d0a10a2dabfb6525d59e282db98f92b833c545f12ac3e0cc45"
+    },
+    {
+      "path": "current/pipeline/reading.py",
+      "bytes": 70293,
+      "sha256": "62b4be2897b80aa32bffb28fcb5ade8e46c9dfbff667d71778e72cdc7d4aa73d"
+    },
+    {
+      "path": "current/pipeline/reading_equations.py",
+      "bytes": 6337,
+      "sha256": "c09bf9aaee42ffac5c927919139f36303f331f76255f2c1de0d102e34683a1e1"
+    },
+    {
+      "path": "current/pipeline/reading_polish.py",
+      "bytes": 6230,
+      "sha256": "6697ce8fe9bfd9a6480ec48860404f3e5ce74545b7086be0f048b6b5a0034d77"
+    },
+    {
+      "path": "current/pipeline/README.md",
+      "bytes": 12186,
+      "sha256": "2e4d516424ce079a6182db8f7d7ca5dff1b38cffbedee37e19a20933a3fb4aed"
+    },
+    {
+      "path": "current/pipeline/release.json",
+      "bytes": 13347,
+      "sha256": "7445b7c89b111bd0e4856cd048e85d357d319f6b11880b7d0d3d6ae9d7bbdfbd"
+    },
+    {
+      "path": "current/pipeline/review_scope.py",
+      "bytes": 11259,
+      "sha256": "e0f346459624c8a02857baeab037b56d40d7b4b7baa3890cd42dace814a3ec44"
+    },
+    {
+      "path": "current/pipeline/run_scope.py",
+      "bytes": 2926,
+      "sha256": "4d993ca21d4c28a35a814c512dc89258fbbfbc94c641cef8a5e4ec6a22e03412"
+    },
+    {
+      "path": "current/pipeline/runtime.py",
+      "bytes": 50269,
+      "sha256": "3a54095ddae05d8fa4bf62320da888959d315f80f3ca6624c1bea68896d7c79d"
+    },
+    {
+      "path": "current/pipeline/semantic.py",
+      "bytes": 34647,
+      "sha256": "ea81cc746cd7bae609ae328841a67320cd638d40daa525eda964b9fe79084932"
+    },
+    {
+      "path": "current/pipeline/tests/test_agent_inputs.py",
+      "bytes": 8659,
+      "sha256": "ba886533857d50544f982aaa77c96c1c94232621a47fdc8e55d0c847fbaaeb8c"
+    },
+    {
+      "path": "current/pipeline/tests/test_boundaries.py",
+      "bytes": 1740,
+      "sha256": "b8e6b5fcfd9e467dad2db5b7e4ef19eb18a77598413eba908b04f812fdc80bf4"
+    },
+    {
+      "path": "current/pipeline/tests/test_combined.py",
+      "bytes": 8913,
+      "sha256": "045d420dc012520746cf7594371354cb141deeda3825f61411653cbcc35a9e87"
+    },
+    {
+      "path": "current/pipeline/tests/test_corrections.py",
+      "bytes": 4651,
+      "sha256": "f78683f5d5040a8cb3079178c7fff32a46cc0dd4489d9fa823fc8ab4e946f0e4"
+    },
+    {
+      "path": "current/pipeline/tests/test_links.py",
+      "bytes": 10201,
+      "sha256": "a3a941e0b3b6b90423ca7d9954c4237e07aee522a40b7ad0a01e6130d4c064c6"
+    },
+    {
+      "path": "current/pipeline/tests/test_local_spans.py",
+      "bytes": 3658,
+      "sha256": "09d33468508c590f54b64c7f799d7db1edf353a579e82ec8e4b10ec17d611275"
+    },
+    {
+      "path": "current/pipeline/tests/test_native.py",
+      "bytes": 15776,
+      "sha256": "6c714235063f21a8e1ece195e41fec1a67197ac3fbae47b9da980195ea64db6d"
+    },
+    {
+      "path": "current/pipeline/tests/test_polish_integration.py",
+      "bytes": 5330,
+      "sha256": "921eeb81e66fdba76d5adb9189d7c99672918fd0ef907985e2c241a3b9212f71"
+    },
+    {
+      "path": "current/pipeline/tests/test_ranking.py",
+      "bytes": 8363,
+      "sha256": "b74770b29086bdc0c59620538f546f92786f4799d2239f00ec116af3579698e4"
+    },
+    {
+      "path": "current/pipeline/tests/test_reading.py",
+      "bytes": 34090,
+      "sha256": "33b06e52843359cee2418ee4829b5d02e8de9b6984c2f2b8b478731720c265df"
+    },
+    {
+      "path": "current/pipeline/tests/test_reading_definition_bindings.py",
+      "bytes": 4493,
+      "sha256": "5fd539ef1322c227f71ef13496e7ea98276069ba0d1b84c1a337d7aa461d96f2"
+    },
+    {
+      "path": "current/pipeline/tests/test_reading_equations.py",
+      "bytes": 7430,
+      "sha256": "7c97ad0e376e5ccf918b5146817c43ac8c195f20349d30ffea6bec0cec0ecbb2"
+    },
+    {
+      "path": "current/pipeline/tests/test_reading_polish.py",
+      "bytes": 7905,
+      "sha256": "17c338fc97c721a06acc51f0172e59695feea8a3afeb46ecd7c5bf05f114812f"
+    },
+    {
+      "path": "current/pipeline/tests/test_review_scope.py",
+      "bytes": 8332,
+      "sha256": "ea52b7df4c5d2aaf0eae42699b41755b229445346ecd42ce719cf058bb78423c"
+    },
+    {
+      "path": "current/pipeline/tests/test_run_scope.py",
+      "bytes": 7957,
+      "sha256": "10b9822a4229df7464f03cfe142c02a779a63813ecb44d318744a281a7e50240"
+    },
+    {
+      "path": "current/pipeline/tests/test_runtime.py",
+      "bytes": 33220,
+      "sha256": "ee3574bfadc225338e3ebcacb0fbe607a7f77c30f0807a227541b44f68833e07"
+    },
+    {
+      "path": "current/pipeline/tests/test_semantic.py",
+      "bytes": 15499,
+      "sha256": "d0a01b3dc2d05b197a1af3314ef0307ef4998dcd8db5cc9cbc8b0a193b373e68"
+    },
+    {
+      "path": "current/pipeline/WORKFLOW.md",
+      "bytes": 7888,
+      "sha256": "7c69e368fc5376c331c8b937c8b0ad4808a16db1735f8a2b9342b609eb61174a"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/references/draft-contract.md",
+      "bytes": 4802,
+      "sha256": "bd4d37c1897137ff63e0e591dd39d73002629800165bc5bc8434912da82fc78b"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/references/paper-claim-forest.schema.json",
+      "bytes": 4463,
+      "sha256": "ce7b8cc3609137bea1b5d75d9e60cec254f13df3f624f673d42e95fae1cf7809"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/references/scientific-rules.md",
+      "bytes": 7069,
+      "sha256": "1647a4fc37f5f0b726717b01ed6ac0e21174ab82edc4fadd64113292b8caf9dc"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/scripts/diana_compact.py",
+      "bytes": 12023,
+      "sha256": "99d2c39efd54376c98add1f1888873588162813af92fedd5fc74c2795a9e41a3"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/scripts/diana_forest.py",
+      "bytes": 60883,
+      "sha256": "27bf5901fc14b1cf8a258b7f9b077491e4f02ef66e2803dc6aa9eaaec955f4a1"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/scripts/test_compact.py",
+      "bytes": 5939,
+      "sha256": "9019ec940fbf10a3c38f4cd5757335ad2c5641780eca8ac53a25bd73cfad5a38"
+    },
+    {
+      "path": "current/skills/diana-local-claim-forest-compact/SKILL.md",
+      "bytes": 5905,
+      "sha256": "2a60f2c6814e3e29e8258df62bd5a5485ee331d2f9dd3e8e1989974346023417"
+    },
+    {
+      "path": "current/skills/diana-local-meaning/references/local-contract.md",
+      "bytes": 6991,
+      "sha256": "bf72ba7d6e37c32f60dc9fdb6b203addc58390f81bdf76e85556ac11f88d9b3d"
+    },
+    {
+      "path": "current/skills/diana-local-meaning/scripts/local.py",
+      "bytes": 27668,
+      "sha256": "8f253fb9ccc4af659efe56e32c3c48ddf645d34a01fa5fa1d56b8b2329382277"
+    },
+    {
+      "path": "current/skills/diana-local-meaning/SKILL.md",
+      "bytes": 7792,
+      "sha256": "30f78ba1a2fed995bef92ef427591803c3bf004a9b7ce68c6f8b1d3899532e80"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/references/acceptance-standard.md",
+      "bytes": 404,
+      "sha256": "790e1dade77cb53cad02b2970da4af411f5014a7f412a3c46506fe3fa6238328"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/references/compact-contract.md",
+      "bytes": 5571,
+      "sha256": "327b4f3ff4c396f2abce73186c87ca3c4b9b43dace858c5bbc88e7cd90a92d3e"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/references/ground-contract.md",
+      "bytes": 8434,
+      "sha256": "6801ee2d431794f5b7ee8d5519b90d95d6849f2e12324bd2813418eb43d2ee73"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/references/release.json",
+      "bytes": 151,
+      "sha256": "91b4bafc15a1f049cfee0b1597ec7497079289f879df5ac72d06f01b9053ec53"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/scripts/compact.py",
+      "bytes": 12947,
+      "sha256": "41f55560c9fa46647d442a058f339bcc325afa9f7cf8120b908de03d888e8136"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/scripts/delivery.py",
+      "bytes": 6086,
+      "sha256": "fee248c3c11dbc17a6ef67ed62297e63a42cabb757b6b7d9b52dda8ae7262cf9"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/scripts/ground.py",
+      "bytes": 37939,
+      "sha256": "b3c1da5367c9980915ecb7b19434ec5d19d09bb6e48156cb7a9193d1c3957b10"
+    },
+    {
+      "path": "current/skills/diana-paper-ground/SKILL.md",
+      "bytes": 11884,
+      "sha256": "9bccce54e76e1d56798daa885300eed0161880f5b561452ae2dde2468c45e5e9"
+    },
+    {
+      "path": "current/skills/diana-paper-links/references/acceptance-standard.md",
+      "bytes": 404,
+      "sha256": "790e1dade77cb53cad02b2970da4af411f5014a7f412a3c46506fe3fa6238328"
+    },
+    {
+      "path": "current/skills/diana-paper-links/references/argument-review.md",
+      "bytes": 8184,
+      "sha256": "704545ae9b0f56e1cb45fcf6948d72bba353a542cca6a7a96dc3d738ed19f87e"
+    },
+    {
+      "path": "current/skills/diana-paper-links/references/contract.md",
+      "bytes": 17434,
+      "sha256": "85cdd77744c1b212a86b618471e31175b86b66977f7f2579d5bd318b6ab88f63"
+    },
+    {
+      "path": "current/skills/diana-paper-links/scripts/validate_links.py",
+      "bytes": 37427,
+      "sha256": "417a269522e88fc4c0d1aa686f2a1e8eb85805fc6cf2885b6bdde459d42212b2"
+    },
+    {
+      "path": "current/skills/diana-paper-links/SKILL.md",
+      "bytes": 15089,
+      "sha256": "c358e32364c7511a0c717df8aee10c8e0ab4040c22b3cdbe3161f9f8809c4253"
+    },
+    {
+      "path": "current/skills/diana-paper-links/tests/test_validate_links.py",
+      "bytes": 34140,
+      "sha256": "f87e1a0863d86773585fa7a1b191d9101947b9d88f126ca68d8d34bc41797ab4"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/assets/example.reading.json",
+      "bytes": 58677,
+      "sha256": "f1da6666380b8b1f2ce2bf6603a1bf3bece4b23df476bdf55bee79786f06a9ed"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/assets/reader.html",
+      "bytes": 3844923,
+      "sha256": "e522c467ab6f89e07d8cf3632fd07c5f8d0f39e717218115c9f6e5b41aee26e5"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/references/acceptance-standard.md",
+      "bytes": 404,
+      "sha256": "790e1dade77cb53cad02b2970da4af411f5014a7f412a3c46506fe3fa6238328"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/references/reading-contract.md",
+      "bytes": 16189,
+      "sha256": "817d7de2e647077c9e6586c2a0a658292f0a56ccd60b9e95620956ea8321624e"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/references/structure-review.md",
+      "bytes": 5475,
+      "sha256": "efa327d0683d22fc119eb4b51df629a03104b83b4a0caae0e10a19ad7bcbebac"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/audit-ranked.mjs",
+      "bytes": 4696,
+      "sha256": "dcae5bd1240505b97e5e218c831e13249762a1c0af848b5f6daeb979165afd78"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/audit-structure.mjs",
+      "bytes": 12802,
+      "sha256": "663429cdf4bcea8a667db66065b195fffc07660aa9e77bb4c1de8c092922ac07"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/package.json",
+      "bytes": 34,
+      "sha256": "cdaa846ac83a68037e2f78e9d5cef0bbb82dd50fe29ef3cf650b31c3a2011c3b"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/review-paper.cjs",
+      "bytes": 10099,
+      "sha256": "cb7a6f4b3a20ea6692126dcc6c1eaf86171030a0d62fb7c3a2f166bfce87cdd6"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/block-layout.js",
+      "bytes": 9805,
+      "sha256": "7b85fd225e4810ff5582f0c197220f4263f04d39fc1b7a6c09d0333245212f0a"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/block-model.js",
+      "bytes": 6919,
+      "sha256": "b4b4e7e6a7ae528a13e012e9ec8fa070f8ff6a4aa996a9657dfbd3e28657fafa"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/equation-stories.js",
+      "bytes": 6094,
+      "sha256": "7b57ba2e17f70aa9b286bfa77711efe13151c327a587377a251760351ce33e38"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/layout.js",
+      "bytes": 4606,
+      "sha256": "3357ffd3259aed7351afd3aff76a67b344d9d0a6b202f85bf5c9dcb8118bd570"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/map-model.js",
+      "bytes": 14237,
+      "sha256": "f6137d0a83f62b3d9e79e4c0cb02158eea9fca43071ff00982967274cb1dc953"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/peer-row-order.js",
+      "bytes": 2807,
+      "sha256": "e8b6f7691fbf01233f75d2d6b73148f4748e5bf490a252f1698a1f4ebc45b4b4"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/rank-model.js",
+      "bytes": 11149,
+      "sha256": "a35b9e7ef7804605428a870a616a91fd17e290fb8c8919ad6756cdff6e626cb6"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/ranked-display.js",
+      "bytes": 4941,
+      "sha256": "f14591342db955ba1b1d3fdb709f4e89e399e9016e3ab377af1ef09da068e10f"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/src/ranked-layout.js",
+      "bytes": 9968,
+      "sha256": "7258f13edb5d8c27ebc883d6841783ce968210b939d25818104996a1e907c58a"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/scripts/reader/validate-reading.mjs",
+      "bytes": 678,
+      "sha256": "8afc628ea9011b30e367c4a2c0bdacc48dc5ddb044fd57a609844eee04ad1570"
+    },
+    {
+      "path": "current/skills/diana-reading-transfer/SKILL.md",
+      "bytes": 16390,
+      "sha256": "f8fd8d555f0011f82d9b43641257eea99c85f93f8bbe9e4d831eb350686cdb16"
+    },
+    {
+      "path": "current/skills/diana-semantic-groups/references/acceptance-standard.md",
+      "bytes": 404,
+      "sha256": "790e1dade77cb53cad02b2970da4af411f5014a7f412a3c46506fe3fa6238328"
+    },
+    {
+      "path": "current/skills/diana-semantic-groups/references/contract.md",
+      "bytes": 5059,
+      "sha256": "0145eae965fe356cf4b89d208b4ca272de5e2f1ce1374a5e0fbeff96d91bb79c"
+    },
+    {
+      "path": "current/skills/diana-semantic-groups/SKILL.md",
+      "bytes": 8230,
+      "sha256": "4955696edb023ba8218838fe3f925e2d22d1dad406bd5c72eaa69c1984425194"
+    },
+    {
+      "path": "current/skills/diana-source-map/agents/openai.yaml",
+      "bytes": 267,
+      "sha256": "93abd2e111c1f4b09e1bb4601a1a270b0f9bb9d3564ee37dd68a9f196456022a"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/citation-fixtures.json",
+      "bytes": 2941,
+      "sha256": "346759276efa74551e57ce70159fa8fa969479a5d2c1d017c0605156d430d691"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/contract.md",
+      "bytes": 5347,
+      "sha256": "0dfeeb78b4da19fbc4fa057d40b8a5285d8f917e2ec17b32b5ee09b5e49c1888"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/minimal-clean.source.json",
+      "bytes": 1511,
+      "sha256": "8b74fc881fba10609db3c7082910f8d2e3851e1788ceed08666913f310d646bf"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/relationship-rules.md",
+      "bytes": 3209,
+      "sha256": "2d69ec9c8ffb38c462aea8ea5cdc509409ed767c7258e27c8dc5fb45b706e22a"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/review-protocol.md",
+      "bytes": 4939,
+      "sha256": "b0b6a5eb3ba7e6ecb36bd54cb1c8b4059a0dc16acf0763b7f872473f828895d9"
+    },
+    {
+      "path": "current/skills/diana-source-map/references/source-map.schema.json",
+      "bytes": 5522,
+      "sha256": "558e051679ba3514a8054d08ddc06466c681d82acb972d593747e771ef4c3a81"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/diana_source_map.py",
+      "bytes": 71285,
+      "sha256": "e7edc877c18842a2177ec3117febc7d5e4f712c9836840d1a36545cb2884f4c4"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/pdf_inspector_bundle.py",
+      "bytes": 11522,
+      "sha256": "dfd9ce7e39ae1c7e6a43d4ea49a4247e9480be70362be9b64883d7088b2aa1b4"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/relationship_rules.py",
+      "bytes": 9990,
+      "sha256": "1edee23e0b91291f288ea5fa812b17f8450e7c24ea42361ab006916707c91c07"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/source_review.py",
+      "bytes": 20582,
+      "sha256": "56d300b5568013320b2a2d79b88679693eb63e3bb06b29b591b8c17382f541d7"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/test_contract.py",
+      "bytes": 3578,
+      "sha256": "ff53dc9345b020778bc08317ecb94d8cf9ee25308e2ab251ab3521b147a00f98"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/test_paper_review.py",
+      "bytes": 4290,
+      "sha256": "943475a95013e67aa10d4319163fb77c6a21c812987f00b8367c6539cc802416"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/test_pdf_inspector_bundle.py",
+      "bytes": 5180,
+      "sha256": "f8530acb275fb2de96522cb026fc861be8372e47828620b94b32621fecd23727"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/test_relationship_rules.py",
+      "bytes": 7480,
+      "sha256": "c9bb05182a6a4a5e179ff65824d1c22b4f82b3273a576d6f2674a78bf967944d"
+    },
+    {
+      "path": "current/skills/diana-source-map/scripts/test_source_review.py",
+      "bytes": 7360,
+      "sha256": "a5852e69363476c3e240fca33c4b2160aa7981f81fa05bbc6f455600b7ab2d72"
+    },
+    {
+      "path": "current/skills/diana-source-map/SKILL.md",
+      "bytes": 10337,
+      "sha256": "09474d64111d06062799f50d1978c843b34aa0372015b3307a8a996c881fb000"
+    },
+    {
+      "path": "current/SYMBOLS.md",
+      "bytes": 1655,
+      "sha256": "25a1bd8095b68a82aef69d380c87c14c5b9fe0b9fca8ea0281d96760ee9167e2"
+    },
+    {
+      "path": "dependency-notices.json",
+      "bytes": 237047,
+      "sha256": "62f2d415195775cc8d032fb02ca61edbd025a8d813fe47f32a3a8162eb047ad0"
+    },
+    {
+      "path": "examples/cake-study/build_example.py",
+      "bytes": 23281,
+      "sha256": "f5965be7dfca7081b470d381208541d7e48eb9129007d7e1faa846c9e370c0f1"
+    },
+    {
+      "path": "examples/cake-study/cake.reading.json",
+      "bytes": 56499,
+      "sha256": "1e274f8b6d420e7a4522a8ca589f5c040927b0a1f4f84bf2bb224c97368df4d8"
+    },
+    {
+      "path": "examples/cake-study/previews/equation.png",
+      "bytes": 124870,
+      "sha256": "3809642f18fd3ef0dc24e271a42ce36aeb2cd38bf61ace7d8466296012a9ecc7"
+    },
+    {
+      "path": "examples/cake-study/previews/methods.png",
+      "bytes": 85131,
+      "sha256": "9aa535dba3d60c20b91e26cc54f8e26ad2de1ed0e39a3eef462e20fb305285c6"
+    },
+    {
+      "path": "examples/cake-study/previews/results.png",
+      "bytes": 82355,
+      "sha256": "ea09cfc27f9e34a3fa73f830e22885900020c7326f61c6219164bf4949b1a883"
+    },
+    {
+      "path": "examples/cake-study/README.md",
+      "bytes": 2445,
+      "sha256": "866db8c7384efed1deb6fbcbd382701b017f2c19191d016f869ecbd0cd2e1dbb"
+    },
+    {
+      "path": "examples/cake-study/source.json",
+      "bytes": 5847,
+      "sha256": "e0fa30611aa8aba445e83fe09807a9de05a61ee422024638238412509103aafe"
+    },
+    {
+      "path": "examples/cake-study/source.md",
+      "bytes": 3762,
+      "sha256": "0a8ba70fc17a4773bef1a93992e687069d985e0697997f2b31321e6ed7423ae9"
+    },
+    {
+      "path": "install_skills.py",
+      "bytes": 8323,
+      "sha256": "2feca8fab8400eaf39fb0ce340a02b324eeb5c09099e34d2ba6882eb527f4d9a"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1096,
+      "sha256": "16e67fade7024faf3e4ea8e19ee0eb767e480948308c4456e06e573b11264ed0"
+    },
+    {
+      "path": "NOTICE.md",
+      "bytes": 866,
+      "sha256": "8508b20d2ac1a05aa195aa5d09911b26fc76ef630eb1e006bad7859f182bf547"
+    },
+    {
+      "path": "reader/example.reading.json",
+      "bytes": 58677,
+      "sha256": "f1da6666380b8b1f2ce2bf6603a1bf3bece4b23df476bdf55bee79786f06a9ed"
+    },
+    {
+      "path": "reader/index.html",
+      "bytes": 3844923,
+      "sha256": "e522c467ab6f89e07d8cf3632fd07c5f8d0f39e717218115c9f6e5b41aee26e5"
+    },
+    {
+      "path": "reader/README.md",
+      "bytes": 231,
+      "sha256": "ac0cda162e82d333f940509e8cb5b7fb07eb77b5f71f9b9eacc5eb5d9d3f5b12"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3336,
+      "sha256": "465bad830ab9fccfcfb4559f6ac0436091ee0bbe65545877a7e37b7d5dd7f604"
+    },
+    {
+      "path": "SETUP.md",
+      "bytes": 2989,
+      "sha256": "6de8f00e4c250cbe6b80196cc966b1042db4c624876bcbf2e84dc9cd21bd1448"
+    },
+    {
+      "path": "tests/test_install.py",
+      "bytes": 7673,
+      "sha256": "0124778cf90c82ba0813bcd082e7bdd2eb5bfd290b2a826becc54539fd9def5e"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 128473,
+      "sha256": "e95c2e214de8306123f1b18a9fcb29b1d3ce78dae01c5cfbc4d7a892b746364c"
+    },
+    {
+      "path": "VERIFICATION.md",
+      "bytes": 1400,
+      "sha256": "62fe20107047441651ffe5d3658715b43f768db52cb7e8aba4f366ca9ba999ab"
+    },
+    {
+      "path": "verify_package.py",
+      "bytes": 4348,
+      "sha256": "4affccceff34ddc04cbf0d867d43b9241ca049993dbeb856eca22dfc3e11493f"
+    }
+  ]
+}

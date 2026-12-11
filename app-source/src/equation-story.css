@@ -1,0 +1,17 @@
+.equation-button,.statement-connection{display:inline-block;vertical-align:middle;margin:3px 0 3px 7px;padding:3px 6px;font:600 10px "Segoe UI",sans-serif;border:1px solid #acc7d5;border-radius:5px;background:#eaf3f8;color:#315d70;text-decoration:none;letter-spacing:0}
+.equation-kicker{font:600 10px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#567c8e}
+.equation-story h2{margin-top:8px}.equation-story .equation-purpose{font-size:14px}
+.equation-story .equation-step{padding:10px 10px 16px;border-left:3px solid #d4e3ea;margin:12px 0 20px}
+.equation-story .selected-equation{border-left-color:#4e8aa5;background:#f1f7f9}
+.equation-step h3{font-size:16px;margin:0 0 12px}.equation-step p{margin:9px 0}
+.source-equation{font:17px/1.6 "Cambria Math","Times New Roman",serif;background:#fffdf8;border:1px solid #c9dce3;border-radius:6px;padding:12px 8px;margin:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.equation-symbols{font:12px/1.5 "Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(35px,auto) 1fr;gap:8px 10px}.equation-symbols dt{font-family:"Cambria Math","Times New Roman",serif;font-size:15px;overflow-wrap:anywhere}.equation-symbols dd{margin:0;overflow-wrap:anywhere}
+.inline-equation{display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;margin:2px 4px;font-size:1em;letter-spacing:normal}
+.display-equation{display:block;max-width:100%;overflow-x:auto;padding:8px 2px;font-size:16px}
+.display-equation .katex-display{margin:8px 0;text-align:left}
+.equation-scroll-hint{display:block;font:11px/1.5 "Segoe UI",sans-serif;color:#537783;margin:-3px 0 10px}
+.equation-original{margin:10px 0;font-size:12px;color:#537783}
+.equation-original summary{cursor:pointer}
+.equation-fallback{display:block;max-width:100%;overflow-wrap:anywhere;background:#fff7ed;border:1px solid #dfcbb4;border-radius:5px;padding:8px}
+.source-math-text{white-space:pre-wrap;font:17px/1.5 "Cambria Math","Times New Roman",serif}
+.equation-fallback small{display:block;font:11px/1.5 "Segoe UI",sans-serif;color:#785d3e;margin-top:4px}

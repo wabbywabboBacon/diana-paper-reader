@@ -1,0 +1,28 @@
+/* The gutter is a separate column. All text, markers and controls start to its right. */
+.card .detail-surface{position:relative;padding-left:var(--detail-gutter,22px);padding-right:3px;min-height:1px}
+.card .detail-surface>.detail-connections{position:absolute;inset:0 auto auto 0;overflow:hidden;pointer-events:none}
+.card .detail-connections>path{fill:none;stroke:#668c9c;stroke-width:1.4;pointer-events:stroke}
+.card .detail-connections>path:focus{outline:none;stroke:#216a89;stroke-width:2.5}
+.card .detail-surface .reading-group{margin:8px 0;padding:5px 7px 5px 10px;border-left:2px solid #b7cfd8;border-radius:0 5px 5px 0;background:#edf4f480}
+.card .detail-surface .reading-group .reading-group{background:#e6eff07a;margin-left:5px}
+.card .detail-surface .reading-group>summary{overflow-wrap:anywhere;line-height:1.5}
+.card .detail-surface .group-content{padding:4px 0 0 7px}
+.card .detail-entries{margin:0;padding:0;list-style:none}
+.card ol.detail-entries{list-style:decimal;padding-left:25px}
+.card ol.detail-entries>li::marker{font-weight:700;color:#426e80;font-size:12px}
+.card .detail-entries>li{padding:0;margin:0}
+.card .detail-surface .detail-row{padding:6px 3px}
+.card .detail-surface .detail-row p,.card .detail-surface .shared-setting p{margin:4px 0}
+.card .detail-line,.card .group-heading{display:flex;align-items:baseline;gap:7px}
+.card .group-heading{display:inline-flex;width:calc(100% - 17px);vertical-align:top}
+.card .detail-text{flex:1;min-width:0}
+.card .detail-select{flex:none;padding:1px 4px;margin:0;font:600 9px/1.5 "Segoe UI",sans-serif;border-radius:4px;color:#577f8e;background:#fffdf8;border:1px solid #c6dce2}
+.card .detail-select[aria-pressed=true]{background:#cde8f2;border-color:#4d91a8;color:#205c75}
+.card .detail-front-anchor{font-size:11px;line-height:20px;color:#537783;padding:0 4px;margin-bottom:6px}
+.card .detail-surface [data-detail-connection-state=selected]>.detail-line,
+.card .detail-surface details[data-detail-connection-state=selected]>summary,
+.card .detail-surface summary[data-detail-connection-state=selected]{background:#d9edf5;box-shadow:inset 3px 0 #45849c;border-radius:3px}
+.card .detail-surface [data-detail-connection-state=neighbor]>.detail-line,
+.card .detail-surface details[data-detail-connection-state=neighbor]>summary,
+.card .detail-surface summary[data-detail-connection-state=neighbor],
+.card .detail-front-anchor[data-detail-connection-state=neighbor]{background:#e4f1ed;box-shadow:inset 3px 0 #79a799;border-radius:3px}

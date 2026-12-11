@@ -1,0 +1,150 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+
+const readerDirectory = fileURLToPath(new URL('../', import.meta.url));
+const dependencyDirectory = process.env.DIANA_BUILD_DEPS || readerDirectory;
+const require = createRequire(resolve(dependencyDirectory, 'package.json'));
+const {build} = require('esbuild');
+const {createElement} = require('react');
+const {renderToStaticMarkup} = require('react-dom/server');
+const {ReactFlowProvider} = require('@xyflow/react');
+
+const {outputFiles: [component]} = await build({
+  absWorkingDir: readerDirectory,
+  entryPoints: ['src/ReadingCard.jsx'],
+  bundle: true,
+  write: false,
+  jsx: 'automatic',
+  format: 'esm',
+  platform: 'node',
+  plugins: [{
+    name: 'shared-react-test-context',
+    setup(builder) {
+      builder.onResolve({filter: /^(react(\/jsx-runtime)?|@xyflow\/react)$/}, ({path}) => ({
+        path: pathToFileURL(require.resolve(path)).href,
+        external: true,
+      }));
+    },
+  }],
+});
+const {default: ReadingCard} = await import(
+  `data:text/javascript;base64,${Buffer.from(component.contents).toString('base64')}`
+);
+
+const card = {
+  id: 'claim',
+  semantic_front: 'Semantic statement',
+  natural: 'Natural wording',
+  children: ['first', 'second'],
+  details: [{
+    id: 'methods',
+    label: 'Measurement protocol',
+    rows: [{id: 'protocol', expression: 'Measurement protocol', qualifier: 'At the second time point'}],
+  }],
+};
+
+function renderCard(overrides = {}) {
+  const data = {card, compact: true, model: {grounds: new Map()}, ...overrides};
+  return renderToStaticMarkup(createElement(ReactFlowProvider, null, createElement(ReadingCard, {data})));
+}
+
+function detailsButton(markup) {
+  return markup.match(/<button\b([^>]*)>Details<\/button>/)?.[1];
+}
+
+test('connected statements have their own control rather than a sentence-wide definition link',()=>{
+ const text='This study tests the method';
+ const link={id:'link',label:'Earlier procedure',target:'M1',semantic_connection:{relation:'supports'}};
+ const html=renderCard({card:{...card,semantic_front:text,front_terms:[{text:'the method',ground_ids:['g']},{text,binding_role:'components',local_refs:[link]}]},model:{grounds:new Map([['g',{name:'method'}]])}});
+ assert.match(html,/class="term nodrag nopan"[^>]*>the method<\/button>/);
+ assert.match(html,/class="statement-connection nodrag nopan"[^>]*>Connection<\/button>/);
+ assert.doesNotMatch(html,/>This study tests the method<\/button>/);
+});
+
+test('Equation controls remain distinct on both card faces and collapsed group headings',()=>{
+ const ref={story_id:'story',step_id:'sum'},model={grounds:new Map(),equationStories:new Map([['story',{id:'story',title:'Combine signals',steps:[{id:'sum'}]}]])};
+ const example={...card,equation_refs:[ref],details:[{id:'group',label:'Combine signals',equation_refs:[ref],rows:[{id:'r',expression:'An input'}]}]};
+ for(const flipped of [false,true]){
+  const html=renderCard({model,card:example,flipped,panels:{details:true}});
+  assert.equal((html.match(/data-equation-ref="story\/sum"/g)||[]).length,2);
+  assert.match(html,/aria-label="Equation: Combine signals"/);
+ }
+});
+
+test('Overview offers closed Details by default and renders the associated content when open', () => {
+  const closed = renderCard();
+  assert.match(detailsButton(closed), /aria-expanded="false"/);
+  assert.match(detailsButton(closed), /aria-controls="details-claim"/);
+  assert.doesNotMatch(closed, /id="details-claim"|At the second time point/);
+  assert.match(closed, /<button>Focus<\/button><button>Source<\/button>/);
+
+  const open = renderCard({panels: {details: true}});
+  assert.match(detailsButton(open), /aria-expanded="true"/);
+  assert.match(open, /<div id="details-claim" class="card-details nodrag nopan">/);
+  assert.match(open, /At the second time point/);
+  assert.equal(detailsButton(open), detailsButton(renderCard({compact: false, panels: {details: true}})));
+  assert.equal(detailsButton(renderCard({card: {...card, details: []}})), undefined);
+});
+
+test('the Overview child control reflects visibility and expansion independently of Details', () => {
+  assert.match(renderCard(), /Show children \(2\)/);
+  assert.match(renderCard({expanded: true, childrenVisible: true}), /Hide children/);
+
+  const visible = renderCard({childrenVisible: true, panels: {details: true}});
+  assert.doesNotMatch(visible, /Show children|Hide children/);
+  assert.match(detailsButton(visible), /aria-expanded="true"/);
+  assert.doesNotMatch(renderCard({card: {...card, children: []}}), /Show children|Hide children/);
+});
+
+
+test('explicit front coverage suppresses a whole detail while retaining distinct sibling and front anchor',()=>{
+ const projected={...card,details:[{id:'root',label:'Details',rows:[{id:'repeated',expression:'Covered detail'},{id:'distinct',expression:'Distinct condition'}]}],display_coverage:[{hidden_id:'repeated',target_id:'front',kind:'parent_statement'}]};
+ const markup=renderCard({card:projected,panels:{details:true,root:true}});
+ assert.doesNotMatch(markup,/Covered detail/);assert.match(markup,/Distinct condition/);assert.match(markup,/data-detail-front="front"/);
+});
+
+test('sequences are numbered lists, independent siblings unnumbered, and alternatives retain their meaning',()=>{
+ const structure={...card,details:['sequence','independent','either','simultaneous'].map(arrangement=>({id:arrangement,label:arrangement,arrangement,rows:[{id:arrangement+'1',expression:'First'},{id:arrangement+'2',expression:'Second'}]}))};
+ const markup=renderCard({card:structure,panels:{details:true,sequence:true,independent:true,either:true,simultaneous:true}});
+ assert.equal((markup.match(/<ol class="detail-entries">/g)||[]).length,1);
+ assert.equal((markup.match(/<ul class="detail-entries">/g)||[]).length,3);
+ assert.match(markup,/>In order<\/small>/);assert.match(markup,/>Either<\/small>/);assert.match(markup,/>Together<\/small>/);assert.match(markup,/>OR<\/div>/);
+ assert.doesNotMatch(markup,/rank-separator">↓/);
+});
+
+test('detail selection is a separate accessible control and arrows are absent before selection',()=>{
+ const withConnection={...card,details:[{id:'group',label:'Protocol',rows:[{id:'a',expression:'Measure signal',terms:[{text:'signal',ground_id:'signal'}]},{id:'b',expression:'Compare groups'}],connections:[{source:'a',target:'b',relation:'precedes'}]}]};
+ const markup=renderCard({card:withConnection,panels:{details:true,group:true},model:{grounds:new Map([['signal',{}]])}});
+ assert.match(markup,/data-detail-select="a" aria-label="Show connections for Measure signal" aria-pressed="false"/);
+ assert.match(markup,/data-ground-id="signal"/);
+ assert.doesNotMatch(markup,/class="detail-connections"/);
+ assert.doesNotMatch(markup,/class="detail-front-anchor"/);
+ assert.doesNotMatch(renderCard({panels:{details:true,methods:true}}),/data-detail-select=/);
+ assert.match(markup,/>Connections<\/button>/);
+ assert.doesNotMatch(markup,/>↔<\/button>/);
+ assert.match(markup,/Compare groups<\/span><\/span><button[^>]+data-detail-select="b"/);
+});
+
+test('a singleton sequence after coverage keeps its heading and controls without sequence styling',()=>{
+ const original={...card,details:[{id:'workflow',label:'Model workflow',arrangement:'sequence',rows:[
+  {id:'first',expression:'Already stated'},{id:'last',expression:'Estimate the parameters'}]}],
+  display_coverage:[{hidden_id:'first',target_id:'front',kind:'parent_statement'}]};
+ const before=structuredClone(original);
+ const html=renderCard({card:original,panels:{details:true,workflow:true}});
+ assert.match(html,/Model workflow/);
+ assert.match(html,/Estimate the parameters/);
+ assert.match(html,/data-arrangement="sequence"/);
+ assert.doesNotMatch(html,/<ol|>In order</);
+ assert.deepEqual(original,before);
+});
+
+test('the heading row is not counted as a second visible sequence step',()=>{
+ const html=renderCard({card:{...card,details:[{id:'workflow',label:'Model workflow',arrangement:'sequence',rows:[
+  {id:'heading',expression:'Model workflow'},{id:'only',expression:'Estimate parameters'}]}]},panels:{details:true,workflow:true}});
+ assert.match(html,/Model workflow/);
+ assert.doesNotMatch(html,/<ol|>In order</);
+});

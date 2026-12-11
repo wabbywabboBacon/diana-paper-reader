@@ -1,0 +1,30 @@
+{
+  "reference_index": [
+    {"id": "REF001", "number": 1, "raw": "Alpha, A. Example study. Journal 1, 1-2 (2020).", "pages": [1]},
+    {"id": "REF002", "number": 2, "raw": "Beta, B. Another study. Journal 2, 3-4 (2021).", "pages": [1]},
+    {"id": "REF003", "number": 3, "raw": "Smith, J. Author-year study. Journal 3, 5-6 (2022).", "pages": [1]},
+    {"id": "REF004", "number": 4, "raw": "Evans Schultes, R. Multi-token surname. Journal 4, 7-8 (2001).", "pages": [1]},
+    {"id": "REF005", "number": 5, "raw": "Ruiz de Miras, J. Particle surname. Journal 5, 9-10 (2019).", "pages": [1]},
+    {"id": "REF006", "number": 6, "raw": "Ibañez-Molina, A. Diacritic surname. Journal 6, 11-12 (2014).", "pages": [1]},
+    {"id": "REF007", "number": 7, "raw": "van der Walt, S. Lowercase particle surname. Journal 7, 13-14 (2011).", "pages": [1]},
+    {"id": "REF008", "number": 8, "raw": "Gallos, L. First same-year work. Journal 8, 15-16 (2012).", "pages": [1]},
+    {"id": "REF009", "number": 9, "raw": "Gallos, L. Second same-year work. Journal 9, 17-18 (2012).", "pages": [1]},
+    {"id": "REF010", "number": 10, "raw": "Whitfield-Gabrieli, S., Nieto-Castanon, A. Two-author work. Journal 10, 19-20 (2012).", "pages": [1]},
+    {"id": "REF011", "number": 11, "raw": "Benjamini, Yosef, Hochberg, Y. Fused extraction fixture. Journal 11, 21-22 (1995).", "pages": [1]}
+  ],
+  "cases": [
+    {"style": "bracketed_numeric", "text": "Prior work [1,2] supports this.", "expected": ["REF001", "REF002"]},
+    {"style": "parenthetical_numeric", "text": "Prior work (1-2) supports this.", "expected": ["REF001", "REF002"]},
+    {"style": "author_year", "text": "This follows Smith (2022).", "expected": ["REF003"]},
+    {"style": "author_year", "text": "Plants were described previously (Evans Schultes et al., 2001).", "expected": ["REF004"]},
+    {"style": "author_year", "text": "Consciousness differed (Ruiz de Miras et al., 2019; Ibañez-Molina et al., 2014).", "expected": ["REF005", "REF006"]},
+    {"style": "author_year", "text": "We used NumPy (van der Walt et al., 2011).", "expected": ["REF007"]},
+    {"style": "author_year", "text": "Both findings matter (Gallos et al., 2012a, 2012b).", "expected": ["REF008", "REF009"]},
+    {"style": "author_year", "text": "The toolbox was used (Whitfield-Gabrieli and Nieto-Castanon, 2012).", "expected": ["REF010"]},
+    {"style": "author_year", "text": "Correction followed BenjaminiYosef (1995).", "expected": ["REF011"]},
+    {"style": "figure", "text": "Fig. 2a and Fig. 2b agree; Supplementary Fig. 3 differs.", "expected": ["F02"]},
+    {"style": "figure", "text": "Figs. 5 and 6; Figures 7, 8, and 9; Figs. 10–12.", "expected": ["F05", "F06", "F07", "F08", "F09", "F10", "F11", "F12"]},
+    {"style": "figure", "text": "Supplementary Figs. 5–7 contain controls.", "expected": []},
+    {"style": "negative", "text": "We used 2 L/min, n = 21, BF10 = 5.0, and 95% CI.", "expected": []}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "format": "diana.pipeline.semantic.draft",
+  "version": "0.1.0",
+  "blocks": [
+    {
+      "block_id": "S01.P001",
+      "source_block_ids": ["S01.P001"],
+      "claims": [{"id": "A001", "normalized": "The sample was measured."}],
+      "nodes": [
+        {"id": "N_sample", "kind": "N", "label": "sample", "claim_ids": ["A001"], "binding_refs": [
+          {"from": "source", "entry_id": "S01.P001.R1", "block_id": "S01.P001", "start": 4, "end": 10},
+          {"from": "A001", "entry_id": "S01.P001.R1", "start": 4, "end": 10}
+        ]},
+        {"id": "F_measure", "kind": "F", "label": "Measure the sample", "claim_ids": ["A001"],
+         "predicate": "MEASURE", "args": {"ARG0": "N_sample"}, "topology": [["ARG0"]]}
+      ],
+      "groups": [
+        {"id": "B_steps", "owner": null, "label": "Steps", "arrangement": null,
+         "children": ["F_measure"], "rank_basis": "One procedure is stated.", "claim_ids": ["A001"]}
+      ],
+      "roots": ["B_steps"],
+      "claim_frames": {"A001": ["F_measure"]},
+      "review": {"status": "awaiting-review", "limitations": []}
+    },
+    {
+      "block_id": "S02.P001",
+      "claims": [{"id": "A002", "normalized": "The sample's measured value was 2 units."}],
+      "nodes": [
+        {"id": "N_sample", "kind": "N", "label": "sample", "claim_ids": ["A002"], "binding_refs": [
+          {"from": "A002", "entry_id": "S02.P001.R1", "start": 23, "end": 29}
+        ]},
+        {"id": "L_value", "kind": "L", "label": "2 units", "claim_ids": ["A002"], "value": 2, "unit": "units"},
+        {"id": "F_value", "kind": "F", "label": "Obtain the sample value", "claim_ids": ["A002"],
+         "predicate": "MEASURED_VALUE", "args": {"ARG0": "N_sample"}, "topology": [["ARG0"]]}
+      ],
+      "modifiers": [{"source": "F_value", "role": "ARGM-EXT", "target": "L_value", "claim_ids": ["A002"]}],
+      "groups": [
+        {"id": "B_findings", "owner": null, "label": "Findings", "arrangement": null,
+         "children": ["F_value"], "rank_basis": "One finding is stated.", "claim_ids": ["A002"]}
+      ],
+      "roots": ["B_findings"],
+      "claim_frames": {"A002": ["F_value"]},
+      "review": {"status": "awaiting-review", "limitations": []}
+    }
+  ]
+}

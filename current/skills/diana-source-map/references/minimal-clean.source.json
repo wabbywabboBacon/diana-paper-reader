@@ -1,0 +1,32 @@
+{
+  "format": "DianaSourceMap",
+  "schema_version": "0.5",
+  "status": "clean",
+  "paper": {"title": "Example paper", "authors": [], "year": null, "journal": null, "doi": null, "item_type": null, "zotero_key": null},
+  "source": {
+    "retrieval": "direct_pdf",
+    "assembled_file": "paper.pages.md",
+    "full_text_available": true,
+    "input_pdf": "example.pdf",
+    "zotero_key": null,
+    "attachment_key": null,
+    "total_pdf_pages": 1,
+    "citation_style": "bracketed_numeric",
+    "extraction": {"mode": "native_text", "quality": "verified"}
+  },
+  "sections": [{"id": "S01", "title": "Paper", "order": 1}],
+  "blocks": [{
+    "id": "S01.P001", "section_id": "S01", "kind": "paragraph", "order": 1,
+    "pages": [1], "source_chunks": ["P01"], "text": "An example claim [1] (Fig. 1a).",
+    "citations": ["REF001"], "figure_refs": ["F01"], "table_refs": [], "supplement_refs": [], "uncertainty": null
+  }, {
+    "id": "F01.CAP", "section_id": "S01", "kind": "caption", "order": 2,
+    "pages": [1], "source_chunks": ["P01"], "text": "Fig. 1 | Example caption.",
+    "citations": [], "figure_refs": ["F01"], "table_refs": [], "supplement_refs": [], "uncertainty": null
+  }],
+  "references": [{"id": "REF001", "number": 1, "raw": "1. Example, A. Example reference. Journal 1, 1-2 (2020).", "doi": null, "pages": [1]}],
+  "figures": [{"id": "F01", "label": "Fig. 1", "caption_block_id": "F01.CAP", "pages": [1]}],
+  "tables": [],
+  "supplementary": [],
+  "warnings": []
+}

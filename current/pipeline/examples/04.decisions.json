@@ -1,0 +1,130 @@
+{
+  "format": "diana.pipeline.04.draft",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "measure",
+      "label": "Measure the sample",
+      "part": "methods",
+      "role": "method",
+      "performed": true,
+      "semantic_refs": [
+        [
+          "S01.P001",
+          "F_measure"
+        ]
+      ]
+    },
+    {
+      "id": "value",
+      "label": "The sample measured 2 units",
+      "part": "results",
+      "role": "finding",
+      "performed": false,
+      "semantic_refs": [
+        [
+          "S02.P001",
+          "F_value"
+        ]
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "measurement_yields_value",
+      "source": "measure",
+      "target": "value",
+      "kind": "study",
+      "direction": "directed",
+      "coverage": "produces",
+      "relation": "yields the measured value",
+      "basis": "The result gives the value produced by the described measurement of the same sample.",
+      "source_semantic_refs": [
+        [
+          "S01.P001",
+          "F_measure"
+        ]
+      ],
+      "target_semantic_refs": [
+        [
+          "S02.P001",
+          "F_value"
+        ]
+      ],
+      "evidence_semantic_refs": [
+        [
+          "S01.P001",
+          "F_measure"
+        ],
+        [
+          "S02.P001",
+          "F_value"
+        ]
+      ]
+    }
+  ],
+  "review": {
+    "status": "awaiting-review",
+    "scope": "Synthetic example"
+  },
+  "structure": {
+    "view_blocks": [
+      {
+        "id": "sample_measurement",
+        "label": "Sample measurement",
+        "purpose": "Measure the sample",
+        "part": "methods",
+        "order": 0,
+        "roots": [
+          "measure"
+        ],
+        "members": [
+          "measure"
+        ]
+      },
+      {
+        "id": "sample_result",
+        "label": "Measured value",
+        "purpose": "Report what the measurement yielded",
+        "part": "results",
+        "order": 1,
+        "roots": [
+          "value"
+        ],
+        "members": [
+          "value"
+        ]
+      }
+    ],
+    "logical_order": [
+      {
+        "source": "measure",
+        "target": "value",
+        "basis": "The result uses the value produced by the measurement.",
+        "claim_ids": [
+          "A001",
+          "A002"
+        ],
+        "link_id": "measurement_yields_value"
+      }
+    ],
+    "rank_review": {
+      "version": "1.0.0",
+      "cards": [
+        "measure",
+        "value"
+      ],
+      "links": [
+        {
+          "link_id": "measurement_yields_value",
+          "disposition": "order",
+          "basis": "In this invented example the measurement produces the reported value.",
+          "source_refs": [
+            "S01.P001",
+            "S02.P001"
+          ]
+        }
+      ]
+    }
+  }
+}

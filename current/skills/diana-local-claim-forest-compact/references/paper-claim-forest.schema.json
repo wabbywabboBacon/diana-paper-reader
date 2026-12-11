@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diana.example/schemas/paper-claim-forest.schema.json",
+  "title": "DianaClaimForest v0.1",
+  "description": "Source-bound Stage-02 local claim forest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "status", "source", "claims", "source_blocks", "warnings"],
+  "properties": {
+    "format": {"const": "DianaClaimForest"},
+    "schema_version": {"const": "0.1"},
+    "status": {"enum": ["complete", "incomplete"]},
+    "source": {"$ref": "#/$defs/sourceBinding"},
+    "claims": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/claim"}},
+    "source_blocks": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sourceBlock"}},
+    "warnings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "format", "schema_version", "status", "warnings"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+        "format": {"const": "DianaSourceMap"},
+        "schema_version": {"const": "0.5"},
+        "status": {"enum": ["clean", "incomplete"]},
+        "warnings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "natural", "role", "status", "evidence", "children"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[CA][0-9]{3}$"},
+        "natural": {"type": "string", "minLength": 1},
+        "role": {"enum": ["background_fact", "evidence", "hypothesis", "method", "result", "interpretation", "discussion"]},
+        "status": {"enum": ["claim", "tentative"]},
+        "evidence": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence"}},
+        "children": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[CA][0-9]{3}$"}}
+      },
+      "oneOf": [
+        {"properties": {"id": {"pattern": "^C[0-9]{3}$"}, "children": {"minItems": 1}}},
+        {"properties": {"id": {"pattern": "^A[0-9]{3}$"}, "children": {"maxItems": 0}}}
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_id", "pages", "section_id", "cite", "figures", "tables", "equations"],
+      "properties": {
+        "block_id": {"type": "string", "minLength": 1},
+        "pages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "section_id": {"type": "string", "pattern": "^S[0-9]+$"},
+        "cite": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^REF[0-9]+$"}},
+        "figures": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^F[0-9]+$"}},
+        "tables": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^T[0-9]+$"}},
+        "equations": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "sourceContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section_id", "section", "heading"],
+      "properties": {
+        "section_id": {"type": "string", "pattern": "^S[0-9]+$"},
+        "section": {"type": "string", "minLength": 1},
+        "heading": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "sourceBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_id", "context", "root_ids", "zero_claim_reason"],
+      "properties": {
+        "block_id": {"type": "string", "minLength": 1},
+        "context": {"$ref": "#/$defs/sourceContext"},
+        "root_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[CA][0-9]{3}$"}},
+        "zero_claim_reason": {"type": ["string", "null"]}
+      },
+      "oneOf": [
+        {"properties": {"root_ids": {"minItems": 1}, "zero_claim_reason": {"type": "null"}}},
+        {"properties": {"root_ids": {"maxItems": 0}, "zero_claim_reason": {"type": "string", "minLength": 1}}}
+      ]
+    }
+  }
+}
