@@ -1,5 +1,8 @@
 # A very serious imaginary cake study
 
+Start with the [illustrated before-and-after walkthrough](WALKTHROUGH.md) to see
+what each of Diana's seven skills does to this same example.
+
 Quick previews: [methods](previews/methods.png), [results](previews/results.png),
 and [equation explanation](previews/equation.png).
 

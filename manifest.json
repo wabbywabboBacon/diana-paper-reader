@@ -794,9 +794,19 @@
       "sha256": "f5965be7dfca7081b470d381208541d7e48eb9129007d7e1faa846c9e370c0f1"
     },
     {
+      "path": "examples/cake-study/cake-study.png",
+      "bytes": 2584943,
+      "sha256": "6738dfa7c02f19d30a439bedc06275adf5574c66e757010c4b36536a7eeed973"
+    },
+    {
       "path": "examples/cake-study/cake.reading.json",
       "bytes": 56499,
       "sha256": "1e274f8b6d420e7a4522a8ca589f5c040927b0a1f4f84bf2bb224c97368df4d8"
+    },
+    {
+      "path": "examples/cake-study/ILLUSTRATION.md",
+      "bytes": 1021,
+      "sha256": "cb729dd8851426bdf4db06ee57d97dbf1f71bec86f3a50cfb8347a09fd8ecb37"
     },
     {
       "path": "examples/cake-study/previews/equation.png",
@@ -815,8 +825,8 @@
     },
     {
       "path": "examples/cake-study/README.md",
-      "bytes": 2445,
-      "sha256": "866db8c7384efed1deb6fbcbd382701b017f2c19191d016f869ecbd0cd2e1dbb"
+      "bytes": 2588,
+      "sha256": "f2eda5cd37fc87f3a5ac8756b271b1e20c7b18002eb0232e76395c28d85649e2"
     },
     {
       "path": "examples/cake-study/source.json",
@@ -827,6 +837,11 @@
       "path": "examples/cake-study/source.md",
       "bytes": 3762,
       "sha256": "0a8ba70fc17a4773bef1a93992e687069d985e0697997f2b31321e6ed7423ae9"
+    },
+    {
+      "path": "examples/cake-study/WALKTHROUGH.md",
+      "bytes": 6123,
+      "sha256": "db58180ff9a48d5f3abe3984e208932254ba806c92e3c8271d3216f5391a41fe"
     },
     {
       "path": "install_skills.py",
@@ -860,8 +875,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4466,
-      "sha256": "aa13d71e79b0bbd14c21c2512513bc1e3f88c19a370263d229318ac96212c8da"
+      "bytes": 7406,
+      "sha256": "ea8ad55c01d65cc2df2ec34a3a340aafd190299a8096686881a6d00f39098b09"
     },
     {
       "path": "SETUP.md",

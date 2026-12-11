@@ -48,15 +48,84 @@ captures the full source; later selection gives every block a recorded 0 or 1.
 Claims and local meanings can share authoring context. Ground reconciliation and
 Stage 03B remain separate.
 
-| Stage | Output |
-|---|---|
-| 01 Source map | Source text, references and page provenance |
-| 02 Local claim forest | Claims and local hierarchy |
-| 03A Local meanings | Exact referents and mention spans |
-| 03A Ground | Scientific definitions and compact reference indexes |
-| 03B Local semantics | Semantic statements and groups |
-| 04 Paper links | Reviewed paper-wide connections, groups and ranks |
-| 05 Reading transfer | Reading JSON and offline reader |
+## What happens to the cake paper?
+
+<img src="examples/cake-study/cake-study.png" width="760" alt="Illustration of two cut-open cupcakes: one taller and airy, one shorter and denser, beside a whisk and research notebook.">
+
+*AI-generated illustration for our fictional study. All measurements below are invented.*
+
+Follow one comparison through Diana: **20 seconds versus 120 seconds of mixing**.
+These are readable teaching examples; the demo map is hand-authored, not the result
+of a complete extraction run. [See the fuller walkthrough](examples/cake-study/WALKTHROUGH.md).
+
+### 01 — Keep the source
+
+**Before:** a paper's paragraphs, equations and captions.
+
+**→ After:** addressable source passages that later claims can point back to.
+Even “The whisk declined to comment” stays in the source. Nothing has been
+turned into a scientific claim yet.
+
+### 02 — Pull out the claims
+
+**Before:** “The assigned crumb-density scores were 2 for short mixing and 4 for
+long mixing on the defined 1–5 scale. … The cake committee's confidence is not a
+statistical procedure.”
+
+**→ After:** **Crumb-density score: 20 s mixing = 2; 120 s mixing = 4, on a 1–5 scale.**
+The joke does not become a claim. The definition of the scale and the fact that
+these are assigned scores remain useful information.
+
+### 03A, local meanings — Work out what the words refer to
+
+**Before:** “The longer-mixed cupcakes were therefore 1.2 cm, or 20%, lower
+relative to the short-mixing mean.”
+
+**→ After:** “longer-mixed cupcakes” means **the 120 s group**;
+“short-mixing mean” means **the 20 s group's mean height, 6.0 cm**.
+We can now follow the comparison without repeatedly guessing its subjects.
+
+### 03A, Ground — Explain the scientific terms
+
+**Before:** the word **crumb**.
+
+**→ After:** a reusable definition: **the interior texture of a baked product,
+distinct from its outer crust.** Ground also explains gluten. The particular
+20 s and 120 s groups remain local study references.
+
+### 03B — Make the relationship explicit
+
+**Before:** the sentences describing the height and crumb findings.
+
+**→ After:** two distinct findings with their conditions attached:
+
+```text
+Mean height:    20 s (6.0 cm) > 120 s (4.8 cm)
+Crumb density:  20 s (2/5)    < 120 s (4/5)
+Height reduction relative to the 20 s mean: 20%
+```
+
+### 04 — Connect the paper's reasoning
+
+**Before:** separate methods, findings and discussion passages.
+
+**→ After:** prepare batches → compare mixing times → bake → measure;
+height and crumb findings together support **“longer-mixed cupcakes were shorter
+and denser.”** The possible gluten explanation is connected as an interpretation,
+with its unmeasured status retained. This is the detailed scientific map.
+
+### 05 — Make it readable
+
+**Before:** that detailed map of statements and connections.
+
+**→ After:** a parent finding card with two expandable children, links on defined
+words, source buttons and a worked equation explaining the 20% height reduction.
+
+![The cake example's parent finding and its two child findings](examples/cake-study/previews/results.png)
+
+Open the [methods preview](examples/cake-study/previews/methods.png) or
+[equation explanation](examples/cake-study/previews/equation.png), then try the
+interactive reader to expand the cards yourself.
 
 **Stage 04 is the detailed scientific map:** it connects the paper's claims,
 methods, findings and interpretations, retaining the smaller statements and their
