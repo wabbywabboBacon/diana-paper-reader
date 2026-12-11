@@ -1,156 +1,122 @@
 # Diana
 
-Reusable Codex skills and an offline reader for turning a scientific paper into
-a source-linked reading map. This package contains the current seven skills,
-their shared Python pipeline, reader source and synthetic examples.
+**Follow a paper's reasoning, from its question to the evidence behind its claims.**
 
-Diana aims to help people learn difficult papers faster and keep up with the pace
-of AI-assisted research. It makes the paper's ideas, methods and evidence easier
-to follow, while keeping the original source within reach.
+You can understand every sentence in a paper and still struggle to put it all
+together. Which experiment supports this claim? What does that equation actually
+do? Where did “this effect” come from?
 
-**No published paper, extracted paper text, figures, real-paper reading map,
-chat history, credentials or model weights are included.** The example is invented.
+Diana turns a paper into a map you can explore. Follow a finding back to its
+methods, see how smaller findings support a larger claim, and open explanations
+of unfamiliar terms or calculations. The original passages are one click away.
 
-## Try the reader
+The aim is to help us learn difficult papers faster and keep up with AI-assisted
+research. There is still a human at the reading end of all this.
 
-Open `reader/index.html`, choose **Open Paper**, and select
-`reader/example.reading.json`. No server or internet is needed to view it.
-The example is **The Cake Must Rise: A Needlessly Serious Study of Overmixing**.
-Its fake source paper and invented results live in `examples/cake-study/`.
-Use Overview, Methods, Results and Focus to see different graphs of the same study.
-For a quick look, open the [results preview](examples/cake-study/previews/results.png).
-The example demonstrates navigation, child cards, definitions and an equation;
-it is a format demonstration, not scientific evidence or an extraction benchmark.
+[Try the demo](#try-it) · [How the skills work](examples/cake-study/WALKTHROUGH.md) · [Setup](SETUP.md)
+
+## First, a very serious cake study
+
+<img src="examples/cake-study/cake-study.png" width="760" alt="Two illustrated cupcakes beside a whisk and research notebook: one taller and airy, one shorter and denser.">
+
+We needed an example we could freely share. So we wrote
+**[The Cake Must Rise: A Needlessly Serious Study of Overmixing](examples/cake-study/source.md)**.
+The paper and its measurements are invented; the picture is AI-generated.
 
 **Author's tip: This skill is for papers, not for cake.**
 
-Diana is an early release. Extraction quality depends on the model and scientific
-review, and full-paper runs can use substantial tokens.
+The study compares mixing for 20 seconds with mixing for 120 seconds. Here is
+one part of it before and after Diana's kind of processing:
 
-## Cost in practice
+> “The longer-mixed cupcakes were therefore 1.2 cm, or 20%, lower relative to
+> the short-mixing mean.”
 
-The token use is still heavy. In the author's earlier runs, one full paper used
-roughly **20% of the weekly allowance on a $100 Pro plan**. The current version
-includes efficiency improvements, but its new per-paper usage has not yet been
-measured. Treat that figure as a personal reference point; paper length, model
-choice and the amount of correction all affect the cost.
-
-## Use with Codex
-
-Keep the whole folder together. Tell your agent:
-
-> Read current/CORE_RULES.md and current/pipeline/WORKFLOW.md, then use the
-> relevant skills in current/skills to run Diana on my paper. Keep the source
-> reads and primary scientific review. Save the run outside this package.
-
-For a methods/results/single-claim run, state that scope explicitly. Stage 01
-captures the full source; later selection gives every block a recorded 0 or 1.
-Claims and local meanings can share authoring context. Ground reconciliation and
-Stage 03B remain separate.
-
-## What happens to the cake paper?
-
-<img src="examples/cake-study/cake-study.png" width="760" alt="Illustration of two cut-open cupcakes: one taller and airy, one shorter and denser, beside a whisk and research notebook.">
-
-*AI-generated illustration for our fictional study. All measurements below are invented.*
-
-Follow one comparison through Diana: **20 seconds versus 120 seconds of mixing**.
-These are readable teaching examples; the demo map is hand-authored, not the result
-of a complete extraction run. [See the fuller walkthrough](examples/cake-study/WALKTHROUGH.md).
-
-### 01 — Keep the source
-
-**Before:** a paper's paragraphs, equations and captions.
-
-**→ After:** addressable source passages that later claims can point back to.
-Even “The whisk declined to comment” stays in the source. Nothing has been
-turned into a scientific claim yet.
-
-### 02 — Pull out the claims
-
-**Before:** “The assigned crumb-density scores were 2 for short mixing and 4 for
-long mixing on the defined 1–5 scale. … The cake committee's confidence is not a
-statistical procedure.”
-
-**→ After:** **Crumb-density score: 20 s mixing = 2; 120 s mixing = 4, on a 1–5 scale.**
-The joke does not become a claim. The definition of the scale and the fact that
-these are assigned scores remain useful information.
-
-### 03A, local meanings — Work out what the words refer to
-
-**Before:** “The longer-mixed cupcakes were therefore 1.2 cm, or 20%, lower
-relative to the short-mixing mean.”
-
-**→ After:** “longer-mixed cupcakes” means **the 120 s group**;
-“short-mixing mean” means **the 20 s group's mean height, 6.0 cm**.
-We can now follow the comparison without repeatedly guessing its subjects.
-
-### 03A, Ground — Explain the scientific terms
-
-**Before:** the word **crumb**.
-
-**→ After:** a reusable definition: **the interior texture of a baked product,
-distinct from its outer crust.** Ground also explains gluten. The particular
-20 s and 120 s groups remain local study references.
-
-### 03B — Make the relationship explicit
-
-**Before:** the sentences describing the height and crumb findings.
-
-**→ After:** two distinct findings with their conditions attached:
+↓ Resolve which groups and measurements the sentence refers to.
 
 ```text
-Mean height:    20 s (6.0 cm) > 120 s (4.8 cm)
-Crumb density:  20 s (2/5)    < 120 s (4/5)
-Height reduction relative to the 20 s mean: 20%
+Mean height: 20 s mixing (6.0 cm) > 120 s mixing (4.8 cm)
+Reduction relative to the 20 s mean: 20%
 ```
 
-### 04 — Connect the paper's reasoning
+↓ Connect it to the measurement method and the other finding, then make it explorable.
 
-**Before:** separate methods, findings and discussion passages.
+![A combined finding with separate height and crumb findings beneath it](examples/cake-study/previews/results.png)
 
-**→ After:** prepare batches → compare mixing times → bake → measure;
-height and crumb findings together support **“longer-mixed cupcakes were shorter
-and denser.”** The possible gluten explanation is connected as an interpretation,
-with its unmeasured status retained. This is the detailed scientific map.
+Open a child card for its details. Click **crumb** for its meaning, **Equation**
+for the percentage calculation, or **Source** to read the original words.
+The [full walkthrough](examples/cake-study/WALKTHROUGH.md) shows every stage,
+including where the whisk jokes get left out of the scientific claims.
 
-### 05 — Make it readable
+The demo map was made by hand to explain the format. It shows how the reader
+works; it isn't a test of extraction accuracy.
 
-**Before:** that detailed map of statements and connections.
+## Try it
 
-**→ After:** a parent finding card with two expandable children, links on defined
-words, source buttons and a worked equation explaining the 20% height reduction.
+1. Download and extract the ZIP from the [latest preview](https://github.com/wabbywabboBacon/diana-paper-reader/releases/tag/v0.1.2-public.20261211).
+2. Open `reader/index.html` in your browser.
+3. Choose **Open Paper** and select `reader/example.reading.json`.
 
-![The cake example's parent finding and its two child findings](examples/cake-study/previews/results.png)
+The reader works offline. Start with Results and expand the cake finding, or
+open Methods to follow the experiment. You can also look at the
+[methods screenshot](examples/cake-study/previews/methods.png) and
+[equation explanation](examples/cake-study/previews/equation.png).
 
-Open the [methods preview](examples/cake-study/previews/methods.png) or
-[equation explanation](examples/cake-study/previews/equation.png), then try the
-interactive reader to expand the cards yourself.
+## What the skills do
 
-**Stage 04 is the detailed scientific map:** it connects the paper's claims,
-methods, findings and interpretations, retaining the smaller statements and their
-relationships. It is the structured output for further analysis or other tools.
+There are seven skills, with two parts inside Stage 03A:
 
-**Stage 05 is for human reading:** it turns that map into readable cards and views,
-with expandable details, definitions, equation explanations and source links.
-The reader lets you explore the structure without confronting the whole graph at once.
+- **01 · Keep the source.** Preserve the paper's text and where it came from.
+- **02 · Pull out the claims.** Keep useful statements and their local structure;
+  the whisk's publicist doesn't get a scientific claim.
+- **03A · Resolve local meanings.** Work out that “the longer-mixed cupcakes” means
+  the 120-second group, and what “their mean” refers to.
+- **03A · Build Ground definitions.** Explain terms such as *crumb* and *gluten*.
+  Keep study-specific groups separate from these scientific definitions.
+- **03B · Make the relationships explicit.** Record what is being compared,
+  which steps happen in order, and which details belong together.
+- **04 · Connect the paper.** Link questions, methods, findings and interpretations
+  across sections, including the smaller claims beneath the main ones.
+- **05 · Prepare the reading view.** Turn that structure into cards you can open,
+  follow and read at different levels of detail.
 
-The scripts compile and validate authored decisions. They do not replace model
-interpretation or scientific review. Running a new paper uses your agent's model
-access and any required source/embedding dependencies.
+**Stage 04 gives you the detailed scientific map**, for further analysis or other
+tools. **Stage 05 makes it comfortable for a person to explore.** Both are useful
+outputs; the reader is the part you see here.
 
-See [SETUP.md](SETUP.md) for verification, optional installation and dependencies.
-See [VERIFICATION.md](VERIFICATION.md) for the checks run on this distribution.
-The compact authoring examples under `current/pipeline/examples` are also synthetic.
+For concrete before → after examples of all seven skills, see the
+[illustrated walkthrough](examples/cake-study/WALKTHROUGH.md).
 
-## Licence and contributions
+## Use it on your own paper
 
-Diana's original code, instructions and synthetic examples are available under
-the [MIT licence](LICENSE). Bundled libraries retain their own licences; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Keep the package together and give your Codex agent the paper. You can say:
 
-Please report reproducible errors with a synthetic or shareable example. Publish
-paper-derived inputs or maps only when their content licences allow it. A generated
-reading JSON can contain original quotations even when it includes no PDF.
+> Read current/CORE_RULES.md and current/pipeline/WORKFLOW.md, then use the Diana
+> skills in current/skills to run on this paper. Follow the source-reading and
+> scientific-review steps. Save the run outside this package.
 
-Release: `diana-public-20261211` — early public release.
+You can also ask for just the methods, the results, or the material needed to
+understand one claim. [SETUP.md](SETUP.md) covers installation and the tools your
+agent needs. The package includes the skills, their shared scripts and the reader
+source code. You'll need your own agent/model access to process a new paper.
+
+## How much does it cost?
+
+Still quite a lot. Before the recent efficiency changes, a full paper used about
+**20% of my weekly allowance on a $100 Pro plan**. I haven't measured the updated
+version yet. Paper length, model choice and corrections all change the total.
+
+This is an early release. The agent's scientific review matters: valid JSON alone
+doesn't mean it understood the paper. The [verification notes](VERIFICATION.md)
+record the checks completed for this package.
+
+## Help improve it
+
+Try it on a paper you know, and tell us where the map gets confusing or wrong.
+An [issue](https://github.com/wabbywabboBacon/diana-paper-reader/issues) with a small,
+shareable example is especially helpful. Ideas that keep the quality while using
+fewer tokens are very welcome.
+
+Diana's code, instructions and invented examples use the [MIT licence](LICENSE).
+Bundled libraries have their [own notices](THIRD_PARTY_NOTICES.md). No real papers
+or private run history are included. If you share a map of a published paper,
+check its content licence too: the map can contain original quotations.
