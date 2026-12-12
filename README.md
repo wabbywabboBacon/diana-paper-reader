@@ -99,11 +99,15 @@ understand one claim. [SETUP.md](SETUP.md) covers installation and the tools you
 agent needs. The package includes the skills, their shared scripts and the reader
 source code. You'll need your own agent/model access to process a new paper.
 
-## How much does it cost?
+## How much of my weekly allowance did it use?
 
-Still quite a lot. Before the recent efficiency changes, a full paper used about
-**20% of my weekly allowance on a $100 Pro plan**. I haven't measured the updated
-version yet. Paper length, model choice and corrections all change the total.
+**About 3% of my weekly allowance on the $100 Pro plan** for one 32-page paper.
+That's what I saw on my usage meter when I ran Diana on 12 December 2026.
+
+The main agent and four subagents all used **GPT-6.3 Astra High**. The full run
+took **1 hour 36 minutes**, including scientific review and checks in the reader.
+It produced 159 reading cards. That's one run, so expect some variation with the
+paper and the model you use.
 
 This is an early release. The agent's scientific review matters: valid JSON alone
 doesn't mean it understood the paper. The [verification notes](VERIFICATION.md)
