@@ -1,0 +1,16 @@
+.link-inspector article {padding:1rem 0;border-top:1px solid var(--rule,#cadae0)}
+.link-inspector .link-endpoint {font:1.1em/1.42 Georgia,serif;overflow-wrap:anywhere}
+.link-endpoint button,.link-key details button {display:block;margin:.5rem 0;text-align:left}
+.link-inspector article strong {display:block;margin:.65rem 0;font-size:.9em}
+.link-inspector article p,.link-key p {font-size:.92em;line-height:1.5}
+.link-inspector summary,.link-key summary {cursor:pointer}
+.link-key i {display:inline-block;width:1.5rem;height:3px;vertical-align:middle;margin-right:.5rem}
+.link-key details {margin-top:1rem}
+.app .react-flow__edge:is(:hover,:focus,:focus-within,.selected) .scientific-path .react-flow__edge-path {stroke:var(--relation-color)!important;stroke-width:2.8!important}
+.scientific-path .edge-caption {visibility:hidden;pointer-events:none}
+.react-flow__edge:is(:hover,:focus,:focus-within) .edge-caption {visibility:visible}
+.app .react-flow__edge .scientific-path .connection-dot {fill:var(--surface,#fffdf8);stroke:var(--relation-color)}
+.app .react-flow__edge:hover .scientific-path .connection-dot {fill:var(--relation-color)}
+.scientific-path .edge-caption text {font:600 13px "Segoe UI",sans-serif;fill:var(--ink,#234759)}
+.scientific-path .edge-caption rect {fill:var(--surface,#fffdf8);stroke:var(--rule,#c9dce1)}
+.app .react-flow__node.endpoint-highlight .card {outline:2px solid var(--accent,#27788e);outline-offset:2px;border-width:1px;box-shadow:none}

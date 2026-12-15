@@ -101,7 +101,8 @@ def init(root):
     root.mkdir(parents=True, exist_ok=True)
     if (root / "run.json").exists():
         raise ValueError("run already initialized")
-    state = {"format": "diana.pipeline.run", "version": VERSION, "created_utc": now(), "stages": {}}
+    state = {"format": "diana.pipeline.run", "version": VERSION, "diana_version": 2,
+             "created_utc": now(), "stages": {}}
     write(root / "run.json", state)
     return state
 
@@ -162,12 +163,16 @@ def rule_hash(skills, stage):
         path = Path(skills).parent / name
         if path.is_file():
             paths[f"shared/{name}"] = file_hash(path)
+    if stage in COMPILERS:
+        paths["runner/GRAMMAR.md"] = file_hash(Path(__file__).with_name("GRAMMAR.md"))
     return digest(paths)
 
 
 def tool_hash(skills, stage):
     mod = COMPILERS.get(stage, "native")
     module_names = {"common", "diana", "native", "runtime", "review_scope", "agent_inputs", "run_scope", mod}
+    if stage in COMPILERS:
+        module_names.add("grammar")
     if stage in {"02", "03a-local"}:
         module_names.add("combined")
     if stage in {"04", "05"}:
@@ -205,18 +210,20 @@ def prepare(root, stage, paths, skills, claims_candidate=None):
         inputs = {k: load(p) for k, p in immutable.items()}
         if scope:
             inputs["scope"] = run_scope.context(scope, inputs.get("claims"))
+        marker = {"diana_version": 2, "statement_grammar": 2} if state.get("diana_version") == 2 else {}
         if stage == "03b":
             from .semantic import prepare_packets
             packets = prepare_packets(inputs, {k: {"path": v["path"], "sha256": v["sha256"]} for k, v in bound.items()})
             for bid, packet in packets.items():
                 write(relative_output(dest / "packets", bid + ".json"), packet)
-            write(dest / "decisions.json", {"format": "diana.pipeline.semantic.draft", "version": VERSION, "blocks": []})
+            write(dest / "decisions.json", {"format": "diana.pipeline.semantic.draft", "version": VERSION,
+                                            **marker, **({"verbs": {}} if marker else {}), "blocks": []})
         else:
             # Complete exact inputs remain available; this index avoids repeating their payloads.
             index = {name: [{"id": r["id"], "qualified_id": r["qualified_id"], "path": r["path"]}
                             for r in records(value)] for name, value in inputs.items()}
             write(dest / "index.json", index)
-            write(dest / "decisions.json", {"format": f"diana.pipeline.{stage}.draft", "version": VERSION})
+            write(dest / "decisions.json", {"format": f"diana.pipeline.{stage}.draft", "version": VERSION, **marker})
     agent_index = None
     if stage in {'03a-local', '03a-ground', '03b', '04', '05'}:
         from .agent_inputs import write_agent_inputs
@@ -271,6 +278,10 @@ def checked_outputs(root, stage, directory, inputs, paths, skills):
             "ranked_output": _reader_check(skills, "audit-ranked.mjs", reading, directory / "ranked-audit"),
             "structure_output": _reader_check(skills, "audit-structure.mjs", reading, directory / "structure-audit.json"),
         }
+        from . import grammar
+        data = load(reading)
+        if grammar.enabled(data):
+            checked["v2"] = grammar.validate_map(data, strict=True)
         write(directory / "validation.json", checked)
         return checked
     return {"status": "PASS", "scope": "compiler structural checks; scientific review remains required"}
@@ -388,7 +399,10 @@ def _compile_recipe(root, stage, directory, recipe, immutable, draft, skills):
                 write(directory / "run-scope.json", inputs["scope"])
         else:
             mod = importlib.import_module("." + COMPILERS[stage], __package__)
-            artifacts = mod.compile_stage(load(saved_draft), inputs, metadata,
+            decisions = load(saved_draft)
+            if state.get("diana_version") == 2 and decisions.get("diana_version") != 2:
+                raise ValueError(f"Stage {stage}: new runs require diana_version 2 in decisions.json")
+            artifacts = mod.compile_stage(decisions, inputs, metadata,
                                           **({"require_rank_review": True} if stage in {"04", "05"} else {}))
             for name, value in artifacts.items():
                 write(relative_output(directory, name), value)

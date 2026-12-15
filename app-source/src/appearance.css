@@ -1,0 +1,183 @@
+/* Reader appearance. Paper data and exact link labels are independent of this layer. */
+html[data-appearance] {
+  background:var(--canvas); color:var(--ink);
+  --subtle:color-mix(in srgb,var(--surface) 58%,var(--wash));
+  --soft-rule:color-mix(in srgb,var(--surface) 40%,var(--rule));
+  --alert-wash:color-mix(in srgb,var(--surface) 90%,var(--warning));
+  --shadow:0 5px 15px rgb(12 41 61 / var(--card-depth));
+}
+html[data-appearance=dark] {color-scheme:dark}
+html[data-appearance] .app.welcome {
+  align-items:center; justify-content:safe center; overflow:auto; padding:20px;
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--rule) 75%,transparent) .8px,transparent 1px);
+  background-size:24px 24px;
+  & header {width:min(460px,100%); padding:clamp(22px,5vw,46px); border:1px solid var(--rule);
+    border-radius:calc(var(--card-radius) + 6px); box-shadow:var(--shadow); text-align:center}
+  & .welcome-mark {display:block; margin:0 auto 22px; color:var(--accent)}
+  & h1 {font-size:34px; letter-spacing:-.02em; margin:8px 0}
+  & header p:not(dialog p) {font-size:14px; line-height:1.6; color:var(--muted); margin:0 0 24px}
+  & :is(.button,.appearance-trigger) {display:inline-flex; align-items:center; vertical-align:middle;
+    font-size:14px; font-weight:500; padding:9px 13px; margin:4px; border-radius:8px}
+  & label.button {color:var(--surface); background:var(--accent); border-color:var(--accent)}
+  & label.button:hover {color:var(--accent); background:var(--wash)}
+  & .error {margin-top:18px; border-radius:6px; overflow-wrap:anywhere}
+}
+html[data-appearance] .app {
+  background:var(--canvas); color:var(--ink);
+
+  & header, & aside, & .scope, & .search, & .loading, & nav input,
+  & .react-flow__controls-button, & .source-equation {
+    background:var(--surface); color:var(--ink); border-color:var(--rule);
+  }
+  & header {padding:13px 20px; gap:10px 18px}
+  & header > div:first-child {flex:1 1 290px; min-width:0}
+  & h1, & aside h2, & aside h3, & blockquote {font-family:var(--display-font)}
+  & h1 {font-size:18px; line-height:1.3; text-wrap:pretty; overflow-wrap:anywhere}
+  & header small, & .card-heading, & .block-heading small, & .reading-group>summary small,
+  & .statement-scope, & .shared-setting, & .face-label, & .rank-separator, & .detail-front-anchor,
+  & .equation-kicker, & .equation-original, & .equation-scroll-hint, & footer {color:var(--muted)}
+  & .block-heading, & .block-introduction, & .reading-group>summary {color:var(--ink)}
+  & .block-heading {height:40px}
+  & :is(button,.button) {color:var(--accent); background:var(--surface); border-color:var(--rule)}
+  & nav {gap:3px; min-width:0}
+  & nav :is(button,.button), & .actions button {
+    border-color:transparent; background:transparent; color:var(--muted); font-weight:500;
+    transition:color .14s, background-color .14s, border-color .14s;
+  }
+  & nav :is(button,.button) {font-size:12px; padding:7px 8px; text-transform:none}
+  & nav > button[aria-pressed=true] {
+    color:var(--ink); background:var(--wash); font-weight:600;
+    box-shadow:inset 0 -2px var(--accent);
+  }
+  & nav input::placeholder {color:var(--muted); opacity:.9}
+  & :is(button,.button):hover:not(:disabled), & .actions .expand, & .equation-button, & .statement-connection {
+    color:var(--accent); background-color:var(--wash);
+  }
+  & .actions .details-toggle {color:var(--accent); font-weight:600}
+  & :is(button,input,select,summary,[role=button]):focus-visible, & .button:focus-within {
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+  & .appearance-trigger {display:inline-flex; align-items:center; gap:5px; vertical-align:middle}
+  & .react-flow {background:var(--canvas)}
+  & .react-flow__background {opacity:.5}
+  & .react-flow__background-pattern.dots {fill:var(--rule)}
+  & .react-flow__controls {border-color:var(--rule)}
+  & .react-flow__controls svg {fill:var(--ink)}
+  & .react-flow__attribution {background:var(--canvas)!important; color:var(--muted)}
+  & .react-flow__attribution a {color:inherit}
+  & .scope {font-weight:600; font-size:11px; color:var(--muted)}
+  & .reading-block {
+    background:var(--block-fill,var(--wash));
+    border-color:var(--block-border,var(--rule)); border-radius:calc(var(--card-radius) + 6px); box-shadow:none;
+  }
+  & .reading-block.nested {background:color-mix(in srgb,var(--block-fill,var(--wash)) 70%,var(--surface))}
+  & .card {
+    border:1px solid var(--rule); border-radius:var(--card-radius); color:var(--ink);
+    background:var(--surface); box-shadow:var(--shadow);
+  }
+  & .card.family-member {border-radius:calc(var(--card-radius) * .7); box-shadow:none}
+  & .card.issue {border-color:var(--warning); box-shadow:inset 0 0 0 1px var(--warning)}
+  & .card.focused-card {outline-color:var(--accent)}
+  & .endpoint-highlight .card {border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 24%,transparent)}
+  & .card-heading {font-size:10px; padding:calc(12px * var(--spacing)) var(--card-pad) 4px}
+  & .face {padding:5px var(--card-pad) calc(14px * var(--spacing))}
+  & .face h2 {
+    font-family:var(--display-font); font-size:var(--statement-size); line-height:1.32;
+    letter-spacing:-.015em; text-wrap:pretty; color:var(--ink);
+  }
+  & .card.family-member .face h2 {font-size:calc(var(--statement-size) - 1px)}
+  & .actions {gap:6px; padding-inline:calc(var(--card-pad) - 3px); flex-wrap:wrap}
+  & .actions button {font-size:11.5px; padding:5px 7px}
+  & .actions-right {gap:2px}
+  & .card-details, & .issue-detail, & aside section {border-color:var(--soft-rule)}
+  & aside p, & .reading-group, & .detail-row, & .group-heading {font-size:var(--detail-size)}
+  & blockquote {font-size:calc(var(--detail-size) + 2px); border-color:var(--rule)}
+  & .card-details>summary, & .issue-detail>summary, & .semantic-line .operator,
+  & .focus-label, & .term, & .local-ref, & .card ol.detail-entries>li::marker {color:var(--accent)}
+  & .term, & .local-ref {
+    padding:0; font-weight:inherit; text-decoration-thickness:1px;
+    text-decoration-color:color-mix(in srgb,var(--accent) 44%,transparent);
+  }
+  & :is(.term,.local-ref):hover {color:var(--ink); text-decoration-color:var(--accent)}
+  & .badge {background:var(--wash); color:var(--muted)}
+  & .badge.significant, & .error, & .equation-fallback {color:var(--warning); background:var(--alert-wash)}
+  & .issue-detail p, & .equation-fallback small {color:var(--warning)}
+  & .card .detail-surface .reading-group {border-color:var(--rule); background:var(--subtle)}
+  & .card .detail-surface .reading-group .reading-group {background:var(--wash)}
+  & .card .detail-connections > path {stroke:var(--edge-neutral)}
+  & .card .detail-connections > path:focus {stroke:var(--accent)}
+  & .card .detail-select[aria-pressed=true], & .equation-story .selected-equation {
+    color:var(--ink); background:var(--wash); border-color:var(--accent);
+  }
+  & .equation-story .equation-step:not(.selected-equation) {border-color:var(--rule)}
+  & .detail-surface :is([data-detail-connection-state]>.detail-line,
+      details[data-detail-connection-state]>summary,summary[data-detail-connection-state],.detail-front-anchor[data-detail-connection-state]) {
+    background:var(--wash); box-shadow:inset 3px 0 var(--accent);
+  }
+  & .detail-surface [data-detail-connection-state=neighbor]>.detail-line {box-shadow:inset 3px 0 var(--edge-supports)}
+}
+
+/* Keep the editor legible even when an imported theme hides text against its card. */
+html[data-appearance] .app .appearance-panel {
+  --panel-bg:#fffefb; --panel-ink:#203a48; --panel-rule:#ccdbe0; --panel-wash:#edf4f6;
+  --panel-accent:#12647a; --panel-muted:#496471; --panel-warning:#963b26;
+  border:1px solid var(--panel-rule); border-radius:16px; color:var(--panel-ink);
+  background:var(--panel-bg); margin:auto 18px auto auto; padding:0;
+  width:min(356px,calc(100vw - 36px)); max-width:none; max-height:calc(100dvh - 32px);
+  font:14px/1.45 "Segoe UI",Arial,sans-serif; box-shadow:0 12px 48px #0c23362e;
+  text-align:left; overflow:hidden; color-scheme:light;
+  &[open] {display:flex; flex-direction:column}
+  &::backdrop {background:#0a233515}
+  & :is(button,select) {font:600 12px/1.4 "Segoe UI",Arial,sans-serif; color:var(--panel-accent);
+    background:transparent; border:1px solid var(--panel-rule); padding:7px 10px; border-radius:8px}
+  & button:hover:not(:disabled), & button[aria-pressed=true] {background:var(--panel-wash); border-color:var(--panel-accent)}
+  & :is(button,select,summary,input):focus-visible {outline-color:var(--panel-accent)}
+  & .appearance-top, & .appearance-bottom, & .appearance-files {display:flex; gap:8px; align-items:center}
+  & .appearance-top, & .appearance-bottom {padding:14px 20px; border-color:var(--panel-rule); justify-content:space-between}
+  & h2 {margin:0; font:normal 24px Georgia,serif; color:var(--panel-ink)}
+  & .appearance-top button {font:22px/1 sans-serif; padding:5px 9px; border-color:transparent}
+  & .appearance-bottom {border-top:1px solid var(--panel-rule)}
+  & .appearance-bottom button:first-child {margin-right:auto; border-color:transparent}
+  & button.appearance-apply {color:var(--panel-bg); background:var(--panel-accent); border-color:var(--panel-accent)}
+  & button.appearance-apply:hover:not(:disabled) {color:var(--panel-accent)}
+  & .appearance-scroll {overflow:auto; padding:3px 20px 18px; overscroll-behavior:contain}
+  & .appearance-options {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+  & .appearance-options button {font-size:11px; padding:5px 4px 7px}
+  & .appearance-sample {display:grid; place-items:center; height:54px; border-radius:5px; margin:0 0 5px}
+  & .appearance-sample span {font:20px Georgia,serif; padding:4px 10px; border:1px solid; border-radius:5px}
+  & .appearance-fields {padding:16px 0 10px}
+  & label {display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13px;
+    font-weight:400; color:var(--panel-ink); padding:5px 0; text-transform:none; min-height:34px; cursor:pointer}
+  & select {width:60%; font-weight:400; color:var(--panel-ink); background:var(--panel-bg)}
+  & .appearance-slider {display:grid; grid-template-columns:85px minmax(0,1fr) 40px}
+  & input {width:100%; min-width:0; margin:0; accent-color:var(--panel-accent); cursor:pointer; padding:0}
+  & output {text-align:right; font-size:12px; font-variant-numeric:tabular-nums}
+  & details {border-top:1px solid var(--panel-rule); padding:1px 0}
+  & summary {cursor:pointer; font-size:13px; font-weight:600; padding:10px 0}
+  & summary::marker {color:var(--panel-muted)}
+  & .appearance-swatches {display:grid; grid-template-columns:1fr 1fr; gap:1px 6px; padding:0 0 8px}
+  & .appearance-swatches label {justify-content:flex-start; font-size:12px}
+  & input[type=color] {width:26px; height:26px; padding:0; border:0; background:none}
+  & input[type=color]::-webkit-color-swatch {border:1px solid var(--panel-rule); border-radius:5px}
+  & .appearance-files {border-top:1px solid var(--panel-rule); padding-top:16px; flex-wrap:wrap}
+  & p {font:12px/1.5 "Segoe UI",sans-serif; color:var(--panel-muted); margin:10px 0 0}
+  & .appearance-error {color:var(--panel-warning); margin:0; padding:8px 20px}
+}
+html[data-appearance=dark] .app .appearance-panel {
+  --panel-bg:#192b38; --panel-ink:#eff4fe; --panel-rule:#425b68; --panel-wash:#254352;
+  --panel-accent:#8cdaf0; --panel-muted:#c2d1de; --panel-warning:#ffc59d; color-scheme:dark;
+}
+@media (max-width:760px) {
+  html[data-appearance] .app {
+    & header {padding:10px 12px; gap:8px}
+    & header>div:first-child {flex:auto; max-width:100%}
+    & h1 {font-size:16px}
+    & nav {gap:2px}
+    & nav :is(button,.button) {font-size:11px; padding:6px}
+    & .scope {max-width:calc(100% - 22px)}
+    & .appearance-panel .appearance-scroll {padding-inline:13px}
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance] .app nav button,html[data-appearance] .app .actions button {transition:none}
+}

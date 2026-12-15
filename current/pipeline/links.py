@@ -8,6 +8,7 @@ from math import isfinite
 from pathlib import Path
 
 from .common import digest
+from . import grammar
 from .ranking import compile_ranking
 
 
@@ -63,6 +64,8 @@ class _Provenance:
         self.claim_sources = {}
         self.frames = {}
         self.claims = set()
+        references = set()
+        verbs = grammar.validate_verbs(semantic.get("verbs", {})) if semantic.get("diana_version") == 2 else {}
         for packet_id, block in _index(semantic["blocks"], "03B packets", "block_id").items():
             packet_claims = _index(block["claims"], f"{packet_id} claims")
             self.claims.update(packet_claims)
@@ -71,9 +74,12 @@ class _Provenance:
             ]
             for frame_id, frame in _index(frames, f"{packet_id} frames").items():
                 where = f"{packet_id}/{frame_id} claim_ids"
+                if semantic.get("diana_version") == 2:
+                    grammar.validate_statement(frame.get("v2"), f"{packet_id}:{frame_id}", verbs, references)
                 claim_ids = _ids(frame.get("claim_ids", []), where)
                 _require(set(claim_ids) <= packet_claims.keys(), f"{where}: unknown packet claim")
                 self.frames[packet_id, frame_id] = claim_ids
+        _require(references <= self.frames.keys(), f"Unknown grouped statement references {sorted(references - self.frames.keys())}")
         _require(self.claims == forest.keys(),
                  "01/02/03B input mismatch: "
                  f"02 claims absent from 03B {sorted(forest.keys() - self.claims)}; "
@@ -240,6 +246,7 @@ def _reading_structure(structure, graph, nodes, links, provenance, require_rank_
             link = links.get(entry["link_id"])
             _require(link and {source, target} == {link["source"], link["target"]},
                      f"{where}: link_id must identify a scientific link between these endpoints")
+            _require(link.get("v2", {}).get("role") != "answer", f"{where}: answer links cannot set rank")
         edges.append((source, target))
         if owner[source] != owner[target]:
             projected.append((owner[source], owner[target]))
@@ -273,10 +280,16 @@ def compile_stage(draft: dict, inputs: dict, input_records: dict | None = None, 
     and immutable input hashes. Scientific acceptance remains a review decision.
     """
     draft = deepcopy(draft)
+    v2 = grammar.enabled(draft, inputs["semantic"])
     provenance = _Provenance(inputs)
     nodes, roots = _nodes(draft, provenance)
     aliases, ownership_changes = _ownership(draft, provenance, nodes)
     links = _links(draft, nodes, provenance)
+    for lid, link in links.items():
+        if v2:
+            link["v2"] = grammar.link_record(link.get("v2"), link["basis"], lid)
+        else:
+            _require("v2" not in link, f"{lid}: v2 connection requires diana_version 2")
     scopes = _index(draft.get("shared_scopes", []), "shared_scopes")
     for sid, scope in scopes.items():
         _require(scope.get("method_id") in nodes, f"shared scope {sid}: invalid method ID")
@@ -290,6 +303,7 @@ def compile_stage(draft: dict, inputs: dict, input_records: dict | None = None, 
     review = draft.get("review")
     _require(isinstance(review, dict), "an authored review object is required")
     graph = {
+        **({"diana_version": 2, "statement_grammar": 2} if v2 else {}),
         "format": "diana.paper-links", "version": "0.3.0",
         "inputs": deepcopy(input_records or {}), "review": review,
         "nodes": list(nodes.values()), "roots": roots, "links": list(links.values()),

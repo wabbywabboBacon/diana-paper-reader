@@ -1,6 +1,9 @@
 {
   "format": "diana.pipeline.semantic.draft",
   "version": "0.1.0",
+  "diana_version": 2,
+  "statement_grammar": 2,
+  "verbs": {},
   "blocks": [
     {
       "block_id": "S01.P001",
@@ -12,6 +15,7 @@
           {"from": "A001", "entry_id": "S01.P001.R1", "start": 4, "end": 10}
         ]},
         {"id": "F_measure", "kind": "F", "label": "Measure the sample", "claim_ids": ["A001"],
+         "v2": {"type": "method", "a": "the sample", "op": "measure"},
          "predicate": "MEASURE", "args": {"ARG0": "N_sample"}, "topology": [["ARG0"]]}
       ],
       "groups": [
@@ -31,6 +35,7 @@
         ]},
         {"id": "L_value", "kind": "L", "label": "2 units", "claim_ids": ["A002"], "value": 2, "unit": "units"},
         {"id": "F_value", "kind": "F", "label": "Obtain the sample value", "claim_ids": ["A002"],
+         "v2": {"type": "finding", "a": "Measured value of the sample", "op": "equals", "b": "2 units"},
          "predicate": "MEASURED_VALUE", "args": {"ARG0": "N_sample"}, "topology": [["ARG0"]]}
       ],
       "modifiers": [{"source": "F_value", "role": "ARGM-EXT", "target": "L_value", "claim_ids": ["A002"]}],

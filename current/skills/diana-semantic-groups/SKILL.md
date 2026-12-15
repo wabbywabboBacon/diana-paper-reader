@@ -19,6 +19,22 @@ compatibility with the legacy semantic compiler.
 
 Use [the shared symbol vocabulary](../../SYMBOLS.md) in readable relations.
 
+For every new run follow the [v2 statement contract](../../pipeline/GRAMMAR.md).
+Set `diana_version` to 2. Give each F, including a detailed action, a typed
+`v2` statement. Use its original frame ID. Put a question, a proposed answer
+and an expected observation in the same research family while preserving the
+precise type. Separate the reported finding from the author's interpretation.
+Keep constraints, conditions and statistics attached to the right operation.
+An unknown operand in a question is `?`. An unused operand can stay empty.
+
+Keep `statement_grammar: 2` on the draft. Use a standard code first. For a new
+scientific verb, declare the base form and a short example once in the paper's
+`verbs` dictionary. Write `reflect`, never `may reflect`. Carry the uncertainty
+in the type and `strength`, with narrower limits attached to the affected row.
+Use `negated` for a denied relation and `ns` for a nonsignificant test.
+When a whole statement is an operand, give it its own `expr`. Only include
+references to frames that actually express it. Keep each simple value with its owner.
+
 ## Working rules
 
 Use the prepared compact packet and its built-in key to read a paragraph's atoms,

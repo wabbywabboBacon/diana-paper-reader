@@ -121,6 +121,8 @@ def compile_ranking(nodes, links, view_blocks, logical_order, rank_review):
     _require(isinstance(order, list), "logical_order: expected an array")
     for lid, review in reviews.items():
         _basis(review, f"{lid} rank review")
+        if scientific[lid].get("v2", {}).get("role") == "answer":
+            _require(review.get("disposition") != "order", f"{lid}: answer links cannot set rank")
         _require(review.get("disposition") in ("order", "reference", "return"),
                  f"{lid}: explicit order/reference/return disposition required")
         refs = review.get("source_refs")

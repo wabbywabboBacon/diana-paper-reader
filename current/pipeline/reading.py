@@ -12,6 +12,7 @@ from urllib.parse import quote
 from .reading_polish import apply_coverage, ground_help
 from .reading_equations import compile_equations
 from .ranking import compile_ranking
+from . import grammar
 
 
 PARTS = ("background", "methods", "results", "discussion")
@@ -104,6 +105,8 @@ def render_html(reading: dict, template_path: Path) -> str:
 class _Transfer:
     def __init__(self, draft, inputs, input_records, require_rank_review=False):
         self.draft = draft
+        self.v2 = grammar.enabled(draft, inputs["semantic"], inputs["links"])
+        self.verbs = grammar.validate_verbs(inputs["semantic"].get("verbs", {})) if self.v2 else {}
         self.graph = inputs["links"]
         self.structure = inputs["structure"]
         self.input_records = input_records or {}
@@ -162,6 +165,8 @@ class _Transfer:
             for identity, value in nodes.items():
                 self.atoms[packet_id, identity] = value
                 if value["kind"] == "F":
+                    if self.v2:
+                        grammar.validate_statement(value.get("v2"), f"{packet_id}:{identity}", self.verbs)
                     self.frames[packet_id, identity] = value
             self.groups.update({(packet_id, identity): value for identity, value in groups.items()})
             for claim in packet["claims"]:
@@ -241,7 +246,7 @@ class _Transfer:
                 _require(spec["retained_in"] == "front" and owner in self.words,
                          f"{ref}: front retention requires an owning retained card")
                 _text(spec, "basis", ref)
-            else:
+            elif not self.v2 or "expression" in spec:
                 _text(spec, "expression", ref)
             self.frame_owner[ref] = owner
             self.detail_specs[ref] = spec
@@ -498,9 +503,16 @@ class _Transfer:
         refs = [_ref(ref, node_id) for ref in spec["title_semantic_refs"]]
         _members(refs, self.node_refs[node_id], f"{node_id} title")
         _require(refs or not node["claim_ids"], f"{node_id}: title needs exact semantic evidence")
-        front = _text(spec, "semantic_front", node_id)
+        if self.v2:
+            table = grammar.project_front(spec, self.frames, refs, node_id, self.verbs)
+            _require(refs or node["role"] == "group", f"{node_id}: only an organizational group may be a heading")
+            front = grammar.front_text(table) if refs else _text(spec, "semantic_front", node_id)
+        else:
+            _require("v2" not in spec, f"{node_id}: a v2 front requires diana_version 2")
+            front = _text(spec, "semantic_front", node_id)
         natural = self._natural(spec, node_id, refs)
         return {
+            **({"v2": table} if self.v2 else {}),
             "title": _text(spec, "title", node_id) if "title" in spec else natural,
             "semantic_front": front,
             "natural": natural,
@@ -518,12 +530,19 @@ class _Transfer:
         if spec.get("retained_in") == "front":
             covered = self.term_access[node_id]
             expression = expression or "Statement details"
+        if self.v2:
+            # Validate word links against the actual statement, including its scope.
+            statement = frame["v2"]
+            expression = grammar.front_text({"type": statement["type"],
+                                             "condition": statement.get("condition", ""),
+                                             "rows": [statement]}, full=True)
         expression = _text({"expression": expression}, "expression", ref)
         terms = self._terms(expression, spec.get("terms", []), bindings, ref, complete=True, covered=covered)
         arguments = {role: {"semantic_refs": [(ref[0], arg)], "id": arg,
                             "expression": self.atoms[ref[0], arg]["label"], "kind": self.atoms[ref[0], arg]["kind"]}
                      for role, arg in frame.get("args", {}).items()}
         row = {"id": identity, "expression": expression, "terms": terms, "semantic_refs": [ref],
+               **({"v2": deepcopy(frame["v2"])} if self.v2 else {}),
                "semantic_expression": {"predicate": frame["predicate"], "args": arguments},
                "semantic_payload": {"frame": deepcopy(frame), "referenced_nodes": [
                    deepcopy(self.atoms[ref[0], argument]) for argument in _unique(frame.get("args", {}).values())
@@ -664,7 +683,10 @@ class _Transfer:
                     if children or include_noun:
                         spec = self.detail_specs[ref]
                         owner = self.frame_owner[ref]
-                        label = spec.get("expression") or self.words[owner]["semantic_front"]
+                        label = (grammar.front_text({"type": atom["v2"]["type"],
+                                                    "condition": atom["v2"].get("condition", ""),
+                                                    "rows": [atom["v2"]]}, full=True) if self.v2
+                                 else spec.get("expression") or self.words[owner]["semantic_front"])
                         return _group(display_id, label, rows=[{
                             "id": _uid(display_id, "reference"), "expression": label, "semantic_refs": [ref],
                             "terms": [{"text": label, "local_refs": [self._frame_preview(ref, display_id, "owns details")]}],
@@ -941,6 +963,7 @@ class _Transfer:
                                     owner = self.frame_owner[exact]
                                     label, terms = cards[owner]["semantic_front"], cards[owner]["front_terms"]
                                 rows.append({"id": _uid(identity, *exact), "expression": label,
+                                             **({"v2": deepcopy(original_row["v2"])} if self.v2 else {}),
                                              "semantic_refs": [exact], "terms": deepcopy(terms),
                                              "detail_reference": self.frame_paths[exact][0][0]["id"]})
                             cards[source]["details"].append(_group(identity, "Linked statements", rows=rows,
@@ -1080,6 +1103,13 @@ class _Transfer:
         links, edge_evidence = self._project_links(cards, endpoints, internal)
         _require(not set(self.links) & {edge["id"] for edge in self.semantic_links}, "Semantic and Stage 04 link ID collision")
         links.extend(self.semantic_links)
+        if self.v2:
+            for edge in self.semantic_links:
+                review = edge.get("semantic_review") or {}
+                decision = review.get("v2")
+                if decision is None and edge["kind"] == "frame_modifier":
+                    decision = {"type": "Reference", "role": "modifier"}
+                edge["v2"] = grammar.link_record(decision, edge["basis"], edge["id"])
         edge_evidence.extend({"link_id": edge["id"], "disposition": "cross_card_semantic",
                               "source_semantic_refs": edge["source_semantic_refs"],
                               "target_semantic_refs": edge["target_semantic_refs"]} for edge in self.semantic_links)
@@ -1170,6 +1200,12 @@ class _Transfer:
             reading["equation_stories"] = equation_stories
             evidence["equation_stories"] = deepcopy(self.draft["equation_stories"])
             evidence["equation_placements"] = equation_placements
+        if self.v2:
+            reading.update(diana_version=2, statement_grammar=2, verbs=deepcopy(self.verbs))
+            evidence["v2"] = {
+                "counts": grammar.validate_map(reading, strict=True),
+                "revisions": {cid: word["v2_basis"] for cid, word in self.words.items() if "v2_basis" in word},
+            }
         return json.loads(_serialized({"paper.reading.json": reading, "reading-evidence.json": evidence}))
 
 

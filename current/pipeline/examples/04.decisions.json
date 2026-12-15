@@ -1,6 +1,8 @@
 {
   "format": "diana.pipeline.04.draft",
   "version": "0.1.0",
+  "diana_version": 2,
+  "statement_grammar": 2,
   "nodes": [
     {
       "id": "measure",
@@ -34,6 +36,10 @@
       "id": "measurement_yields_value",
       "source": "measure",
       "target": "value",
+      "v2": {
+        "type": "Process",
+        "role": "output"
+      },
       "kind": "study",
       "direction": "directed",
       "coverage": "produces",

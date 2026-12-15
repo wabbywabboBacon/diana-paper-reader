@@ -141,6 +141,18 @@ study: the explanation remains a possibility, not a demonstrated mechanism.
 
 ## 05. Turn the map into something a person can read
 
+In v2, the height finding has two operands and a comparison. The condition
+identifies the measurement. The row keeps its own evidence when it shares
+a card with the texture finding.
+
+| Condition | A | Operation | B | Qualification |
+| --- | --- | --- | --- | --- |
+| Mean height | 120 s (4.8 cm) | `lt` → < | 20 s (6.0 cm) | 20% lower with longer mixing |
+
+Click the line from the height comparison to see **Supports**. The proposed
+gluten mechanism instead **Explains** the crumb result. The fictional lab
+never measured gluten, so the mechanism stays an interpretation.
+
 **Before:** structured scientific statements, links and their detailed references.
 
 **→ After — a readable finding family:**

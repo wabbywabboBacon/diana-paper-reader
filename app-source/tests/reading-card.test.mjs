@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {operandTargets} from '../src/grouped-operands.js';
 
 const readerDirectory = fileURLToPath(new URL('../', import.meta.url));
 const dependencyDirectory = process.env.DIANA_BUILD_DEPS || readerDirectory;
@@ -17,6 +18,7 @@ const {outputFiles: [component]} = await build({
   absWorkingDir: readerDirectory,
   entryPoints: ['src/ReadingCard.jsx'],
   bundle: true,
+  loader: { '.css': 'empty' },
   write: false,
   jsx: 'automatic',
   format: 'esm',
@@ -55,6 +57,68 @@ function renderCard(overrides = {}) {
 function detailsButton(markup) {
   return markup.match(/<button\b([^>]*)>Details<\/button>/)?.[1];
 }
+
+function strictCard(rows,type='interpretation',overrides={}){
+ const model={raw:{statement_grammar:2},cards:new Map(),grounds:new Map([['g',{name:'Height'}]])};
+ return renderCard({model,card:{...card,details:[],v2:{type,rows,terms:[{text:'Height',ground_id:'g'}]},...overrides.card},panels:overrides.panels});
+}
+
+test('strict arrows keep the question on the verb, and preserve an unknown operand',()=>{
+ const html=strictCard([{a:'Height',op:'predicts',b:'B'},{a:'A',op:'reflect',b:'?'}],'question');
+ assert.equal((html.match(/class="relation-arrow"/g)||[]).length,2);
+ const visible=html.replace(/<[^>]+>/g,'');
+ assert.match(visible,/Height —predict\?→ B/);
+ assert.match(visible,/A —reflect→ \?/);
+ assert.match(html,/data-ground-id="g"/);
+});
+
+test('strict grouped expressions separate negation, qualifications and significance',()=>{
+ const html=strictCard([{a:{items:['X','Y'],qual:'alone'},op:'explain',negated:true,
+   b:{expr:{a:'Height',op:'pos',b:'Z'}},qual:'ns'}]);
+ assert.equal((html.match(/class="operand-group"/g)||[]).length,2);
+ assert.match(html,/X &amp; Y/);
+ assert.match(html,/alone/);
+ assert.match(html,/✕ /);
+ assert.match(html,/statement-stat quiet">ns/);
+ assert.match(html,/↔/);
+ assert.match(html,/data-ground-id="g"/);
+ assert.doesNotMatch(html,/operand-action/);
+});
+
+test('the third nested relation keeps a short name on the front and exact content in Details',()=>{
+ const row={a:'A',op:'affects',b:{expr:{a:'B',op:'affects',
+   b:{expr:{a:'C',op:'affects',b:{expr:{a:'Height',op:'gt',b:'D'},label:'Size difference'}}}}}};
+ const closed=strictCard([row]);
+ assert.equal((closed.match(/class="operand-group"/g)||[]).length,2);
+ assert.match(closed,/Size difference/);
+ assert.doesNotMatch(closed,/data-ground-id="g"/);
+ assert.match(closed,/details-toggle/);
+ const opened=strictCard([row],'interpretation',{panels:{details:true}});
+ assert.match(opened,/data-ground-id="g"/);
+ assert.match(opened,/&gt;/);
+});
+
+test('grouped statements resolve exact frame addresses in local panels or on a different card',()=>{
+ const local=['block','F1'],remote=['other','F1'],v2={type:'finding',a:'Height',op:'up'};
+ const current={id:'A',details:[{id:'root',rows:[{id:'item',reading_groups:[{id:'step',
+     rows:[{id:'measure',v2,semantic_refs:[local]}]}]}]}]};
+ const target={id:'B',v2:{rows:[{...v2,refs:[remote]}]}};
+ const model={cards:new Map([[current.id,current],[target.id,target]])};
+ assert.deepEqual(operandTargets(model,current,[local,remote]),{panels:['details','root','root/item/step'],local:[local],remote:[{target:'B',refs:[remote]}]});
+ assert.equal(operandTargets(model,current,[local,['absent','F1']]),null);
+ assert.equal(operandTargets(model,current,[]),null);
+});
+
+test('typed Details replace their original sentence and preserve the parameter and Ground',()=>{
+ const raw='Old description';
+ const methods={id:'methods',label:raw,rows:[{id:'method',expression:raw,v2:{type:'method',a:'Height',op:'measure',b:'cm'},
+   terms:[{text:'Height',ground_id:'g'}]},{id:'parameter',expression:'Duration · 20 s'}]};
+ const html=strictCard([{a:'X',op:'down'}],'finding',{card:{details:[methods]},panels:{details:true,methods:true}});
+ assert.doesNotMatch(html,/Old description/);
+ assert.match(html,/Measure /);
+ assert.match(html,/data-ground-id="g"/);
+ assert.match(html,/Duration · 20 s/);
+});
 
 test('connected statements have their own control rather than a sentence-wide definition link',()=>{
  const text='This study tests the method';

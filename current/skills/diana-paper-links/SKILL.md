@@ -145,6 +145,22 @@ Procedure coverage markers remain exact even when reading presents a next step.
 
 ## Relationship rules
 
+For new runs use [v2 link declarations](../../pipeline/GRAMMAR.md) and
+`diana_version: 2`. At the exact statement endpoints, follow the authors'
+reasoning even where a different interpretation seems preferable. Keep an
+unsupported step visible and identify missing evidence. Record one specific
+reason per connection. Preserve multiple meanings between the same cards.
+Keep the prepared `statement_grammar: 2` marker and exact frame addresses.
+A grouped operand may point to an existing result for inspection. This
+pointer alone supplies no evidence for a new scientific connection or rank.
+
+- Process records input, output or next. Supports and Challenges point from
+  evidence to the claim. A confirming repeat result supports the earlier claim.
+- Explains goes from a proposed explanation to what it explains. Motivates
+  goes from a question, gap or observation to the investigation it prompted.
+- Use Reference for pointers. An answer points back to its question and never
+  imposes precedence. Record procedure order independently of a return link.
+
 - Containment is acyclic; scientific cross-links may cycle. A shared method or
   finding has one identity, even if used by several claims.
 - Assign roles by meaning, not by whether an item has children. Related findings,

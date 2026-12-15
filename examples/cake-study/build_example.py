@@ -17,6 +17,78 @@ sys.path.insert(0, str(ROOT))
 from current.pipeline.common import digest, encoded
 from current.pipeline.ranking import compile_ranking
 from current.pipeline.reading_equations import compile_equations
+from current.pipeline.grammar import validate_map
+
+
+def apply_grammar(cards, links):
+    """Illustrative author decisions, keyed by the same scientific references."""
+    fronts = {
+        "Q": ("question", "One recipe · 120 s vs 20 s after flour",
+              [("Longer mixing", "affects", "height and crumb density", "")]),
+        "H": ("prediction", "Longer mixing", [("Height", "down", "", ""), ("Crumb density", "up", "", "")]),
+        "M": ("method", "After adding flour", [("20 s", "compare", "120 s", "Same recipe and baking conditions")]),
+        "M_batch": ("method", "Per mixing time", [("3 independent batches", "prepare", "", "4 cupcakes per batch")]),
+        "M_mix": ("method", "After adding flour", [("each batch", "mix", "20 s or 120 s", "Same mixer and speed")]),
+        "M_bake": ("method", "Equal portions", [("oven positions", "randomize", "", "Same baking and cooling times")]),
+        "M_measure": ("method", "After cooling", [("height", "measure", "cm", "Average within batches first"),
+                     ("crumb density", "score on", "a 1–5 scale", "")]),
+        "R": ("finding", "120 s vs 20 s of mixing", [("Height", "down", "", ""), ("Crumb density", "up", "", "")]),
+        "R_height": ("finding", "Mean height", [("120 s (4.8 cm)", "lt", "20 s (6.0 cm)", "20% lower with longer mixing")]),
+        "R_crumb": ("finding", "Crumb density", [("120 s (4/5)", "gt", "20 s (2/5)", "Illustrative scores")]),
+        "D_gluten": ("interpretation", "120 s vs 20 s of mixing", [("More gluten development", "explain", "", "Gluten was not measured")]),
+        "D_limits": ("interpretation", "One recipe · three batches per condition", [("Results", "apply to", "other recipes, mixers or ovens", "")]),
+        "D_next": ("method", "Proposed follow-up · New batches", [("gluten development and crumb density", "measure", "", "Use repeatable measurements")]),
+    }
+    for key, (kind, condition, rows) in fronts.items():
+        card = cards[key]
+        if len(rows) > 1:
+            original = card["title_semantic_refs"][0]
+            refs = [[original[0], original[1] + ":" + str(n + 1)] for n in range(len(rows))]
+            card["semantic_refs"] = card["title_semantic_refs"] = refs
+            for link in links:
+                for side in ("source", "target"):
+                    if link[side] == key:
+                        index = {"height-summary": 0, "crumb-summary": 1, "measure-height": 0,
+                                 "measure-crumb": 1, "summary-mechanism": 1, "mechanism-prediction": 1}.get(link["id"])
+                        link[side + "_semantic_refs"] = refs if index is None else [refs[index]]
+        card["v2"] = dict(type=kind, condition=condition, rows=[
+            dict(a=a,op=op,b=b,qual=q,aspect="",refs=[card["title_semantic_refs"][n]])
+            for n,(a,op,b,q) in enumerate(rows)])
+        for term in card["front_terms"]:
+            if term["text"] == "crumb" and key in ("H","R"):
+                term["text"] = "Crumb"
+    change = cards["R"]["v2"]["rows"][1]
+    target = {"expr":{"a":"Crumb density", "op":"up", "type":"finding"}, "refs":change["refs"]}
+    cards["D_gluten"]["v2"]["rows"][0].update(b=target, strength="possible explanation")
+    cards["D_gluten"]["v2"]["terms"] = [*ground_word("gluten","G_gluten"),*ground_word("Crumb","G_crumb")]
+    cards["D_limits"]["v2"]["rows"][0].update(negated=True, strength="generalization unsupported")
+    # Simple settings and values keep their original rows. Scientific assertions use the same grammar as the fronts.
+    details = {
+        "hypothesis:1":dict(type="hypothesis", a="Gluten development", op="explain", b="a denser crumb", qual="Mechanism unmeasured"),
+        "batch-unit:1":dict(type="definition", a="Independent unit", op="define", b="one batch", qual="Cupcakes within a batch are subsamples"),
+        "batch-unit:2":dict(type="method", a="ingredients and amounts", op="match", b="the same recipe", qual="6 batches · 24 cupcakes"),
+        "bake-settings:1":dict(type="method", a="cupcakes", op="bake", qual="180 °C · 20 min · cool for 15 min before assessment"),
+        "height-method:1":dict(type="method", a="height from base to highest point", op="measure", qual="Average the 4 cupcakes in each batch, then the 3 batch means per condition"),
+        "limits:1":dict(type="finding", a="12 cupcakes per condition", op="neq", b="12 independent batches"),
+    }
+    for card in cards.values():
+        for section in card["details"]:
+            for row in section["rows"]:
+                if row["id"] in details:
+                    row["v2"] = details[row["id"]]
+                    ref = [card["source_refs"][0], "demo:detail:" + row["id"]]
+                    row["semantic_refs"] = [ref]
+                    card.setdefault("detail_semantic_refs", []).append(ref)
+    # The question and interpretation are discoverable even while folded.
+    for link in links:
+        relation = link["relation"]
+        typ, role = {
+            "precedes": ("Process","next"), "produces": ("Process","output"),
+            "supports": ("Supports","other"), "answers": ("Reference","answer"),
+            "qualified by": ("Reference","qualification"), "revisits": ("Reference","context"),
+            "may explain": ("Explains","other")
+        }.get(relation,("Motivates","other"))
+        link["v2"] = dict(type=typ,role=role,reason=link["basis"])
 
 TITLE = "The Cake Must Rise: A Needlessly Serious Study of Overmixing"
 BLOCKS = [
@@ -180,6 +252,8 @@ def build():
     link("mechanism-next", "D_gluten", "D_next", "motivates test", "A proposed unmeasured mechanism motivates direct measurement in a real follow-up.", ["mechanism", "next"])
     link("limits-next", "D_limits", "D_next", "motivates follow-up", "The limited fictional comparison motivates new independent batches and repeatable assessments.", ["limits", "next"])
     link("mechanism-prediction", "D_gluten", "H", "revisits", "The discussion returns to the original tentative explanation; this is not forward precedence.", ["expectation", "mechanism"], "return")
+    link("answer", "R", "Q", "answers", "The longer mixing condition produced shorter cupcakes with a denser crumb in the fictional comparison.", ["question","height","crumb"], "return")
+    link("mechanism-crumb", "D_gluten", "R_crumb", "may explain", "The proposed gluten mechanism could account for the denser crumb. It was never measured.", ["mechanism","crumb"], "return")
 
     parts = ["background", "methods", "results", "discussion"]
     roots = {part: [cid for cid, c in cards.items() if c["part"] == part and not any(cid in p["children"] for p in cards.values())]
@@ -244,6 +318,10 @@ def build():
                "issues": [], "provenance": {"kind": "hand_authored_fictional_demonstration", "fictional_data": True,
                                              "source_sha256": digest(source), "extraction_benchmark": False,
                                              "note": "Original invented source and demonstration map; no accepted extraction pipeline or real experiment is claimed."}}
+    apply_grammar(cards, links)
+    reading["diana_version"] = 2
+    reading.update(statement_grammar=2, verbs={})
+    validate_map(reading)
     HERE.mkdir(parents=True, exist_ok=True)
     (HERE / "source.md").write_text(source_markdown, encoding="utf-8", newline="\n")
     (HERE / "source.json").write_bytes(encoded(source))

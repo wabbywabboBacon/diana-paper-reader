@@ -24,6 +24,10 @@ hashes bound to the local artifact.
 
 ## Stage 03B
 
+For new runs keep `diana_version: 2` and add the [statement grammar](GRAMMAR.md)
+to every F frame, including those in details. The examples below illustrate
+the underlying version 0.1.0 fields shared with legacy drafts.
+
 The compiler takes `source`, `claims`, `local`, and `ground`. `prepare` emits
 `packets/<block_id>.json` and a starter `decisions.json`. A packet covers one
 connected set of original source blocks that share Stage 02 claim evidence.
@@ -114,6 +118,9 @@ run. A portable collection can also be recompiled against its bound inputs.
   scientific review. Do not manually regenerate the same review views.
 
 ## Stage 04
+
+For new runs keep `diana_version: 2` and add the [link grammar](GRAMMAR.md)
+to each link. Keep the original structural fields and evidence below.
 
 The Stage 04 workflow covers original research. The compiler takes `source`,
 `claims`, and `semantic`. It emits `paper.links.json`

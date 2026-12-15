@@ -1,21 +1,32 @@
-# Public-package verification
+# Diana v2 release checks
 
-Checked on 11 December 2026.
+The public study is fictional and hand-authored. It illustrates the reader contract.
+It is not a scientific benchmark. For a new paper the agent must still read
+the source, review each scientific inference and resolve ambiguous links.
 
-- Pipeline: 162 tests passed.
-- Reader: 158 tests passed.
-- Installer/verifier: 9 tests passed, including replacement, rollback and tamper checks.
-- Cake example: portable validation passed; 13 cards, 15 connections, 2 definitions.
-- Ranked navigation: all 22 calculated scopes passed; all 13 cards have addresses.
-- Edge: overview, background, methods, results, discussion and one focus view loaded without runtime errors or blocked routes. Expanded methods/results, source text, definition links and the equation panel were checked visually and by interaction.
-- The displayed equation fits the sidebar. Its arithmetic and source expression are preserved.
-- The generic reader rebuilt successfully from the supplied source and compatible locked dependencies.
+From the extracted folder, run these checks with Python 3.10 or later.
 
-The package uses an explicit reusable-file selection. The release scan checks for
-paper payloads, private workspace paths, historical identifiers and copied source
-passages from the former bundled example. The manifest records every distributed
-file's size and SHA-256 hash. Run `python verify_package.py` after extraction.
+```
+python -B verify_package.py
+python -B -m unittest discover -s tests
+python -B -m unittest discover -s current/pipeline/tests
+python -B current/pipeline/grammar.py --strict reader/example.reading.json
+```
 
-The cake paper and measurements are invented. This demonstration tests the format
-and reader; it is not an accuracy benchmark for extracting a real paper. External
-PDF tools, embedding models and agent services remain separately supplied dependencies.
+The last command should report 13 cards, 16 statement rows and 17 connections.
+The older map format stays readable. Strict checks require a declared verb or
+standard relationship on every scientific row, including Details. Verify that
+the grouped crumb finding in Discussion opens the correct Results row. No new
+graph edge is needed for that preview.
+
+To rebuild the example, run `python -B examples/cake-study/build_example.py`.
+Compare its JSON with `reader/example.reading.json`. The example uses the same
+rank and equation compilers as scientific papers. It does not simulate extraction.
+
+The reader tests and source build are described in [SETUP.md](SETUP.md).
+Check the height and crumb links separately in Results. A click highlights
+only the matching parent row. Reopen the same paper with a different theme
+to confirm that changing appearance leaves the science intact.
+
+The manifest covers distribution files. A checksum can detect changes after
+packaging. It cannot verify scientific conclusions.

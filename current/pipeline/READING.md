@@ -1,5 +1,11 @@
 # Compact Stage 05 reading declarations
 
+In new runs keep `diana_version: 2` and use the [v2 projection rules](GRAMMAR.md).
+Select the front with `title_semantic_refs`. The compiler generates the
+`semantic_front` shown in the legacy example below except for structural
+headings. Keep exact term selections. Any new cross-card semantic connection
+requires its reviewed v2 classification.
+
 This is the input to `compile 05`, not a new reader format. Follow the
 [Stage 05 skill](../skills/diana-reading-transfer/SKILL.md) for scientific wording,
 placement and visual review. All inputs must be matching accepted files:

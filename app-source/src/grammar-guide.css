@@ -1,0 +1,37 @@
+.grammar-guide {
+  width:min(490px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);
+  padding:clamp(16px,4vw,26px);text-align:left;border-radius:18px;
+  background:var(--surface);border:1px solid var(--rule);color:var(--ink);
+  box-shadow:0 14px 65px #0c293d30;font:14px/1.5 "Segoe UI",sans-serif;
+}
+.grammar-guide::backdrop {background:rgb(11 36 52 / .26)}
+.guide-title,.guide-options,.guide-heading,.guide-expression {display:flex;align-items:center;gap:12px}
+.guide-title {justify-content:space-between}
+.guide-title h2 {margin:0;font:normal 26px/1.2 var(--display-font)}
+.grammar-guide p {margin:12px 0 16px;text-wrap:pretty}
+html[data-appearance] .app .grammar-guide button,.app.welcome .grammar-trigger {
+  font-size:13px;color:var(--accent);background:var(--surface);border:1px solid var(--rule);
+  border-radius:8px;padding:6px 12px;cursor:pointer
+}
+html[data-appearance] .app .grammar-guide :is(button:hover,button[aria-pressed=true]) {background:var(--wash);border-color:var(--accent)}
+html[data-appearance] .app .grammar-guide .guide-title button {padding:0;width:30px;height:30px;font-size:20px}
+.guide-options {gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.guide-example {
+  display:grid;gap:15px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+  box-shadow:var(--shadow);padding:clamp(12px,3vw,20px);font-weight:600
+}
+.guide-heading {align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.guide-heading b {text-transform:uppercase;font:700 11px "Segoe UI",sans-serif;letter-spacing:.1em}
+.guide-heading .guide-field+.guide-field {border-inline-start:1px solid var(--rule);padding-left:14px}
+.guide-field {display:flex;flex-direction:column;gap:4px}
+.guide-name {color:var(--accent);font:600 11px/1.4 "Segoe UI",sans-serif;letter-spacing:.025em}
+.guide-expression {font:normal clamp(18px,4vw,23px)/1.3 var(--display-font);align-items:baseline;gap:clamp(12px,4vw,24px)}
+.guide-expression .guide-field {border-top:2px solid var(--rule);padding-top:6px}
+.guide-arrow {font:600 15px "Segoe UI",sans-serif;white-space:nowrap;color:var(--accent)}
+.guide-tip {color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;font-size:13px}
+@media(max-width:420px){
+  .guide-heading .guide-field+.guide-field {padding-left:9px}
+  .guide-expression {gap:10px}
+  html[data-appearance] .app .grammar-guide .guide-options button {padding:5px 9px}
+  .guide-name {font-size:10px}
+}

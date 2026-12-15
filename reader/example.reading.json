@@ -38,13 +38,38 @@
           "question",
           "demo:Q"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "One recipe · 120 s vs 20 s after flour",
+        "rows": [
+          {
+            "a": "Longer mixing",
+            "aspect": "",
+            "b": "height and crumb density",
+            "op": "affects",
+            "qual": "",
+            "refs": [
+              [
+                "question",
+                "demo:Q"
+              ]
+            ]
+          }
+        ],
+        "type": "question"
+      }
     },
     {
       "arrangement": null,
       "children": [],
       "claim_ids": [
         "claim:H"
+      ],
+      "detail_semantic_refs": [
+        [
+          "expectation",
+          "demo:detail:hypothesis:1"
+        ]
       ],
       "details": [
         {
@@ -56,6 +81,12 @@
             {
               "expression": "Gluten development is a possible explanation, not a measured mechanism.",
               "id": "hypothesis:1",
+              "semantic_refs": [
+                [
+                  "expectation",
+                  "demo:detail:hypothesis:1"
+                ]
+              ],
               "terms": [
                 {
                   "ground_ids": [
@@ -63,7 +94,14 @@
                   ],
                   "text": "Gluten"
                 }
-              ]
+              ],
+              "v2": {
+                "a": "Gluten development",
+                "b": "a denser crumb",
+                "op": "explain",
+                "qual": "Mechanism unmeasured",
+                "type": "hypothesis"
+              }
             }
           ],
           "shared_settings": []
@@ -74,7 +112,7 @@
           "ground_ids": [
             "G_crumb"
           ],
-          "text": "crumb"
+          "text": "Crumb"
         }
       ],
       "ground_ids": [],
@@ -87,7 +125,11 @@
       "semantic_refs": [
         [
           "expectation",
-          "demo:H"
+          "demo:H:1"
+        ],
+        [
+          "expectation",
+          "demo:H:2"
         ]
       ],
       "source_refs": [
@@ -97,9 +139,45 @@
       "title_semantic_refs": [
         [
           "expectation",
-          "demo:H"
+          "demo:H:1"
+        ],
+        [
+          "expectation",
+          "demo:H:2"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Longer mixing",
+        "rows": [
+          {
+            "a": "Height",
+            "aspect": "",
+            "b": "",
+            "op": "down",
+            "qual": "",
+            "refs": [
+              [
+                "expectation",
+                "demo:H:1"
+              ]
+            ]
+          },
+          {
+            "a": "Crumb density",
+            "aspect": "",
+            "b": "",
+            "op": "up",
+            "qual": "",
+            "refs": [
+              [
+                "expectation",
+                "demo:H:2"
+              ]
+            ]
+          }
+        ],
+        "type": "prediction"
+      }
     },
     {
       "arrangement": "sequence",
@@ -139,13 +217,42 @@
           "batches",
           "demo:M"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "After adding flour",
+        "rows": [
+          {
+            "a": "20 s",
+            "aspect": "",
+            "b": "120 s",
+            "op": "compare",
+            "qual": "Same recipe and baking conditions",
+            "refs": [
+              [
+                "batches",
+                "demo:M"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     },
     {
       "arrangement": null,
       "children": [],
       "claim_ids": [
         "claim:M_batch"
+      ],
+      "detail_semantic_refs": [
+        [
+          "batches",
+          "demo:detail:batch-unit:1"
+        ],
+        [
+          "batches",
+          "demo:detail:batch-unit:2"
+        ]
       ],
       "details": [
         {
@@ -157,12 +264,38 @@
             {
               "expression": "The batch is the independent preparation unit; cupcakes within a batch are subsamples.",
               "id": "batch-unit:1",
-              "terms": []
+              "semantic_refs": [
+                [
+                  "batches",
+                  "demo:detail:batch-unit:1"
+                ]
+              ],
+              "terms": [],
+              "v2": {
+                "a": "Independent unit",
+                "b": "one batch",
+                "op": "define",
+                "qual": "Cupcakes within a batch are subsamples",
+                "type": "definition"
+              }
             },
             {
               "expression": "Six batches and 24 cupcakes overall. Ingredients and ingredient amounts are identical across conditions.",
               "id": "batch-unit:2",
-              "terms": []
+              "semantic_refs": [
+                [
+                  "batches",
+                  "demo:detail:batch-unit:2"
+                ]
+              ],
+              "terms": [],
+              "v2": {
+                "a": "ingredients and amounts",
+                "b": "the same recipe",
+                "op": "match",
+                "qual": "6 batches · 24 cupcakes",
+                "type": "method"
+              }
             }
           ],
           "shared_settings": []
@@ -191,7 +324,26 @@
           "batches",
           "demo:M_batch"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Per mixing time",
+        "rows": [
+          {
+            "a": "3 independent batches",
+            "aspect": "",
+            "b": "",
+            "op": "prepare",
+            "qual": "4 cupcakes per batch",
+            "refs": [
+              [
+                "batches",
+                "demo:M_batch"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     },
     {
       "arrangement": null,
@@ -238,13 +390,38 @@
           "mix",
           "demo:M_mix"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "After adding flour",
+        "rows": [
+          {
+            "a": "each batch",
+            "aspect": "",
+            "b": "20 s or 120 s",
+            "op": "mix",
+            "qual": "Same mixer and speed",
+            "refs": [
+              [
+                "mix",
+                "demo:M_mix"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     },
     {
       "arrangement": null,
       "children": [],
       "claim_ids": [
         "claim:M_bake"
+      ],
+      "detail_semantic_refs": [
+        [
+          "bake",
+          "demo:detail:bake-settings:1"
+        ]
       ],
       "details": [
         {
@@ -256,7 +433,19 @@
             {
               "expression": "Bake at 180 °C for 20 minutes; cool for 15 minutes before assessment.",
               "id": "bake-settings:1",
-              "terms": []
+              "semantic_refs": [
+                [
+                  "bake",
+                  "demo:detail:bake-settings:1"
+                ]
+              ],
+              "terms": [],
+              "v2": {
+                "a": "cupcakes",
+                "op": "bake",
+                "qual": "180 °C · 20 min · cool for 15 min before assessment",
+                "type": "method"
+              }
             }
           ],
           "shared_settings": []
@@ -285,13 +474,38 @@
           "bake",
           "demo:M_bake"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Equal portions",
+        "rows": [
+          {
+            "a": "oven positions",
+            "aspect": "",
+            "b": "",
+            "op": "randomize",
+            "qual": "Same baking and cooling times",
+            "refs": [
+              [
+                "bake",
+                "demo:M_bake"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     },
     {
       "arrangement": null,
       "children": [],
       "claim_ids": [
         "claim:M_measure"
+      ],
+      "detail_semantic_refs": [
+        [
+          "measure",
+          "demo:detail:height-method:1"
+        ]
       ],
       "details": [
         {
@@ -303,7 +517,19 @@
             {
               "expression": "Measure from the base to the highest point. Average four cupcakes within each batch, then the three batch means per condition.",
               "id": "height-method:1",
-              "terms": []
+              "semantic_refs": [
+                [
+                  "measure",
+                  "demo:detail:height-method:1"
+                ]
+              ],
+              "terms": [],
+              "v2": {
+                "a": "height from base to highest point",
+                "op": "measure",
+                "qual": "Average the 4 cupcakes in each batch, then the 3 batch means per condition",
+                "type": "method"
+              }
             }
           ],
           "shared_settings": []
@@ -341,7 +567,11 @@
       "semantic_refs": [
         [
           "measure",
-          "demo:M_measure"
+          "demo:M_measure:1"
+        ],
+        [
+          "measure",
+          "demo:M_measure:2"
         ]
       ],
       "source_refs": [
@@ -351,9 +581,45 @@
       "title_semantic_refs": [
         [
           "measure",
-          "demo:M_measure"
+          "demo:M_measure:1"
+        ],
+        [
+          "measure",
+          "demo:M_measure:2"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "After cooling",
+        "rows": [
+          {
+            "a": "height",
+            "aspect": "",
+            "b": "cm",
+            "op": "measure",
+            "qual": "Average within batches first",
+            "refs": [
+              [
+                "measure",
+                "demo:M_measure:1"
+              ]
+            ]
+          },
+          {
+            "a": "crumb density",
+            "aspect": "",
+            "b": "a 1–5 scale",
+            "op": "score on",
+            "qual": "",
+            "refs": [
+              [
+                "measure",
+                "demo:M_measure:2"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     },
     {
       "arrangement": "independent",
@@ -385,7 +651,7 @@
           "ground_ids": [
             "G_crumb"
           ],
-          "text": "crumb"
+          "text": "Crumb"
         }
       ],
       "ground_ids": [],
@@ -398,7 +664,11 @@
       "semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:1"
+        ],
+        [
+          "height",
+          "demo:R:2"
         ]
       ],
       "source_refs": [
@@ -409,9 +679,45 @@
       "title_semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:1"
+        ],
+        [
+          "height",
+          "demo:R:2"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "120 s vs 20 s of mixing",
+        "rows": [
+          {
+            "a": "Height",
+            "aspect": "",
+            "b": "",
+            "op": "down",
+            "qual": "",
+            "refs": [
+              [
+                "height",
+                "demo:R:1"
+              ]
+            ]
+          },
+          {
+            "a": "Crumb density",
+            "aspect": "",
+            "b": "",
+            "op": "up",
+            "qual": "",
+            "refs": [
+              [
+                "height",
+                "demo:R:2"
+              ]
+            ]
+          }
+        ],
+        "type": "finding"
+      }
     },
     {
       "arrangement": null,
@@ -475,7 +781,26 @@
           "height",
           "demo:R_height"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Mean height",
+        "rows": [
+          {
+            "a": "120 s (4.8 cm)",
+            "aspect": "",
+            "b": "20 s (6.0 cm)",
+            "op": "lt",
+            "qual": "20% lower with longer mixing",
+            "refs": [
+              [
+                "height",
+                "demo:R_height"
+              ]
+            ]
+          }
+        ],
+        "type": "finding"
+      }
     },
     {
       "arrangement": null,
@@ -523,7 +848,26 @@
           "crumb",
           "demo:R_crumb"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Crumb density",
+        "rows": [
+          {
+            "a": "120 s (4/5)",
+            "aspect": "",
+            "b": "20 s (2/5)",
+            "op": "gt",
+            "qual": "Illustrative scores",
+            "refs": [
+              [
+                "crumb",
+                "demo:R_crumb"
+              ]
+            ]
+          }
+        ],
+        "type": "finding"
+      }
     },
     {
       "arrangement": null,
@@ -563,13 +907,65 @@
           "mechanism",
           "demo:D_gluten"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "120 s vs 20 s of mixing",
+        "rows": [
+          {
+            "a": "More gluten development",
+            "aspect": "",
+            "b": {
+              "expr": {
+                "a": "Crumb density",
+                "op": "up",
+                "type": "finding"
+              },
+              "refs": [
+                [
+                  "height",
+                  "demo:R:2"
+                ]
+              ]
+            },
+            "op": "explain",
+            "qual": "Gluten was not measured",
+            "refs": [
+              [
+                "mechanism",
+                "demo:D_gluten"
+              ]
+            ],
+            "strength": "possible explanation"
+          }
+        ],
+        "terms": [
+          {
+            "ground_ids": [
+              "G_gluten"
+            ],
+            "text": "gluten"
+          },
+          {
+            "ground_ids": [
+              "G_crumb"
+            ],
+            "text": "Crumb"
+          }
+        ],
+        "type": "interpretation"
+      }
     },
     {
       "arrangement": null,
       "children": [],
       "claim_ids": [
         "claim:D_limits"
+      ],
+      "detail_semantic_refs": [
+        [
+          "limits",
+          "demo:detail:limits:1"
+        ]
       ],
       "details": [
         {
@@ -581,7 +977,19 @@
             {
               "expression": "Twelve cupcakes per condition are not twelve independent batches.",
               "id": "limits:1",
-              "terms": []
+              "semantic_refs": [
+                [
+                  "limits",
+                  "demo:detail:limits:1"
+                ]
+              ],
+              "terms": [],
+              "v2": {
+                "a": "12 cupcakes per condition",
+                "b": "12 independent batches",
+                "op": "neq",
+                "type": "finding"
+              }
             },
             {
               "expression": "Assigned crumb scores have no uncertainty estimate. No statistical significance is asserted.",
@@ -616,7 +1024,28 @@
           "limits",
           "demo:D_limits"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "One recipe · three batches per condition",
+        "rows": [
+          {
+            "a": "Results",
+            "aspect": "",
+            "b": "other recipes, mixers or ovens",
+            "negated": true,
+            "op": "apply to",
+            "qual": "",
+            "refs": [
+              [
+                "limits",
+                "demo:D_limits"
+              ]
+            ],
+            "strength": "generalization unsupported"
+          }
+        ],
+        "type": "interpretation"
+      }
     },
     {
       "arrangement": null,
@@ -661,7 +1090,26 @@
           "next",
           "demo:D_next"
         ]
-      ]
+      ],
+      "v2": {
+        "condition": "Proposed follow-up · New batches",
+        "rows": [
+          {
+            "a": "gluten development and crumb density",
+            "aspect": "",
+            "b": "",
+            "op": "measure",
+            "qual": "Use repeatable measurements",
+            "refs": [
+              [
+                "next",
+                "demo:D_next"
+              ]
+            ]
+          }
+        ],
+        "type": "method"
+      }
     }
   ],
   "claims": [
@@ -831,6 +1279,7 @@
       ]
     }
   ],
+  "diana_version": 2,
   "equation_stories": [
     {
       "id": "height-reduction",
@@ -931,9 +1380,18 @@
       "target_semantic_refs": [
         [
           "expectation",
-          "demo:H"
+          "demo:H:1"
+        ],
+        [
+          "expectation",
+          "demo:H:2"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "Introduce the comparison before its tentative prediction.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "The workflow implements the proposed mixing-duration comparison.",
@@ -963,7 +1421,12 @@
           "batches",
           "demo:M"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The workflow implements the proposed mixing-duration comparison.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "The fictional comparison is designed to assess the proposed height and crumb outcomes.",
@@ -983,7 +1446,11 @@
       "source_semantic_refs": [
         [
           "expectation",
-          "demo:H"
+          "demo:H:1"
+        ],
+        [
+          "expectation",
+          "demo:H:2"
         ]
       ],
       "target": "M",
@@ -992,7 +1459,12 @@
           "batches",
           "demo:M"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The fictional comparison is designed to assess the proposed height and crumb outcomes.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "Prepare independent batches before applying their mixing durations.",
@@ -1021,7 +1493,12 @@
           "mix",
           "demo:M_mix"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "Prepare independent batches before applying their mixing durations.",
+        "role": "next",
+        "type": "Process"
+      }
     },
     {
       "basis": "Mixing precedes portioning and baking in the fictional workflow.",
@@ -1050,7 +1527,12 @@
           "bake",
           "demo:M_bake"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "Mixing precedes portioning and baking in the fictional workflow.",
+        "role": "next",
+        "type": "Process"
+      }
     },
     {
       "basis": "Assess cooled cupcakes after the shared baking procedure.",
@@ -1077,9 +1559,18 @@
       "target_semantic_refs": [
         [
           "measure",
-          "demo:M_measure"
+          "demo:M_measure:1"
+        ],
+        [
+          "measure",
+          "demo:M_measure:2"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "Assess cooled cupcakes after the shared baking procedure.",
+        "role": "next",
+        "type": "Process"
+      }
     },
     {
       "basis": "The height summaries use the declared within-batch and across-batch averaging.",
@@ -1099,7 +1590,7 @@
       "source_semantic_refs": [
         [
           "measure",
-          "demo:M_measure"
+          "demo:M_measure:1"
         ]
       ],
       "target": "R_height",
@@ -1108,7 +1599,12 @@
           "height",
           "demo:R_height"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The height summaries use the declared within-batch and across-batch averaging.",
+        "role": "output",
+        "type": "Process"
+      }
     },
     {
       "basis": "The illustrative crumb finding uses the separately defined density scale.",
@@ -1128,7 +1624,7 @@
       "source_semantic_refs": [
         [
           "measure",
-          "demo:M_measure"
+          "demo:M_measure:2"
         ]
       ],
       "target": "R_crumb",
@@ -1137,7 +1633,12 @@
           "crumb",
           "demo:R_crumb"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The illustrative crumb finding uses the separately defined density scale.",
+        "role": "output",
+        "type": "Process"
+      }
     },
     {
       "basis": "The height finding supplies the shorter component of the combined statement.",
@@ -1164,9 +1665,14 @@
       "target_semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:1"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The height finding supplies the shorter component of the combined statement.",
+        "role": "other",
+        "type": "Supports"
+      }
     },
     {
       "basis": "The crumb finding supplies the denser component; it does not follow from height.",
@@ -1192,9 +1698,14 @@
       "target_semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:2"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The crumb finding supplies the denser component; it does not follow from height.",
+        "role": "other",
+        "type": "Supports"
+      }
     },
     {
       "basis": "The combined observations motivate an explicitly unmeasured possible mechanism.",
@@ -1213,7 +1724,7 @@
       "source_semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:2"
         ]
       ],
       "target": "D_gluten",
@@ -1222,7 +1733,12 @@
           "mechanism",
           "demo:D_gluten"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The combined observations motivate an explicitly unmeasured possible mechanism.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "Interpret the combined outcome with its recipe, replication and fictional-data limits.",
@@ -1242,7 +1758,11 @@
       "source_semantic_refs": [
         [
           "height",
-          "demo:R"
+          "demo:R:1"
+        ],
+        [
+          "height",
+          "demo:R:2"
         ]
       ],
       "target": "D_limits",
@@ -1251,7 +1771,12 @@
           "limits",
           "demo:D_limits"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "Interpret the combined outcome with its recipe, replication and fictional-data limits.",
+        "role": "qualification",
+        "type": "Reference"
+      }
     },
     {
       "basis": "A proposed unmeasured mechanism motivates direct measurement in a real follow-up.",
@@ -1280,7 +1805,12 @@
           "next",
           "demo:D_next"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "A proposed unmeasured mechanism motivates direct measurement in a real follow-up.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "The limited fictional comparison motivates new independent batches and repeatable assessments.",
@@ -1309,7 +1839,12 @@
           "next",
           "demo:D_next"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The limited fictional comparison motivates new independent batches and repeatable assessments.",
+        "role": "other",
+        "type": "Motivates"
+      }
     },
     {
       "basis": "The discussion returns to the original tentative explanation; this is not forward precedence.",
@@ -1336,9 +1871,87 @@
       "target_semantic_refs": [
         [
           "expectation",
-          "demo:H"
+          "demo:H:2"
         ]
-      ]
+      ],
+      "v2": {
+        "reason": "The discussion returns to the original tentative explanation; this is not forward precedence.",
+        "role": "context",
+        "type": "Reference"
+      }
+    },
+    {
+      "basis": "The longer mixing condition produced shorter cupcakes with a denser crumb in the fictional comparison.",
+      "claim_ids": [
+        "claim:R",
+        "claim:Q"
+      ],
+      "direction": "directed",
+      "id": "answer",
+      "kind": "reasoning",
+      "relation": "answers",
+      "source": "R",
+      "source_refs": [
+        "question",
+        "height",
+        "crumb"
+      ],
+      "source_semantic_refs": [
+        [
+          "height",
+          "demo:R:1"
+        ],
+        [
+          "height",
+          "demo:R:2"
+        ]
+      ],
+      "target": "Q",
+      "target_semantic_refs": [
+        [
+          "question",
+          "demo:Q"
+        ]
+      ],
+      "v2": {
+        "reason": "The longer mixing condition produced shorter cupcakes with a denser crumb in the fictional comparison.",
+        "role": "answer",
+        "type": "Reference"
+      }
+    },
+    {
+      "basis": "The proposed gluten mechanism could account for the denser crumb. It was never measured.",
+      "claim_ids": [
+        "claim:D_gluten",
+        "claim:R_crumb"
+      ],
+      "direction": "directed",
+      "id": "mechanism-crumb",
+      "kind": "reasoning",
+      "relation": "may explain",
+      "source": "D_gluten",
+      "source_refs": [
+        "mechanism",
+        "crumb"
+      ],
+      "source_semantic_refs": [
+        [
+          "mechanism",
+          "demo:D_gluten"
+        ]
+      ],
+      "target": "R_crumb",
+      "target_semantic_refs": [
+        [
+          "crumb",
+          "demo:R_crumb"
+        ]
+      ],
+      "v2": {
+        "reason": "The proposed gluten mechanism could account for the denser crumb. It was never measured.",
+        "role": "other",
+        "type": "Explains"
+      }
     }
   ],
   "logical_order": [
@@ -1941,6 +2554,25 @@
           "expectation",
           "mechanism"
         ]
+      },
+      {
+        "basis": "The longer mixing condition produced shorter cupcakes with a denser crumb in the fictional comparison.",
+        "disposition": "return",
+        "link_id": "answer",
+        "source_refs": [
+          "question",
+          "height",
+          "crumb"
+        ]
+      },
+      {
+        "basis": "The proposed gluten mechanism could account for the denser crumb. It was never measured.",
+        "disposition": "return",
+        "link_id": "mechanism-crumb",
+        "source_refs": [
+          "mechanism",
+          "crumb"
+        ]
       }
     ],
     "scope_notes": {
@@ -2059,6 +2691,8 @@
       "text": "A real follow-up would prepare new independent batches, measure crumb properties with a defined repeatable procedure, and measure gluten development if testing that explanation. Until then, our conclusion is deliberately modest: the long-mixing condition is shorter and denser, while the mechanism remains a question. The whisk may retain counsel."
     }
   ],
+  "statement_grammar": 2,
+  "verbs": {},
   "version": "0.1.0",
   "view_blocks": [
     {

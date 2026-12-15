@@ -1,4 +1,4 @@
-# Diana
+# Diana · v2
 
 **Follow a paper's reasoning, from its question to the evidence behind its claims.**
 
@@ -34,8 +34,9 @@ one part of it before and after Diana's kind of processing:
 ↓ Resolve which groups and measurements the sentence refers to.
 
 ```text
-Mean height: 20 s mixing (6.0 cm) > 120 s mixing (4.8 cm)
-Reduction relative to the 20 s mean: 20%
+Mean height
+120 s (4.8 cm) < 20 s (6.0 cm)
+20% lower with longer mixing
 ```
 
 ↓ Connect it to the measurement method and the other finding, then make it explorable.
@@ -52,9 +53,25 @@ works; it isn't a test of extraction accuracy.
 
 ## Try it
 
-1. Download and extract the ZIP from the [latest preview](https://github.com/wabbywabboBacon/diana-paper-reader/releases/tag/v0.1.2-public.20261211).
-2. Open `reader/index.html` in your browser.
-3. Choose **Open Paper** and select `reader/example.reading.json`.
+1. Extract the [latest release](https://github.com/wabbywabboBacon/diana-paper-reader/releases/latest) ZIP and open `reader/cake.html` for the fictional study.
+2. Click **Show children** in Results. Select the line from the height finding to see which part of the conclusion it supports.
+3. Open **Appearance** to try a different theme. The [theme files](reader/themes/README.md) are editable and portable.
+4. To read another paper, open `reader/index.html` and choose **Open paper**. Older maps retain their original fronts.
+
+### What changed in v2?
+
+Each statement keeps its operands and relationship together with its evidence.
+A result and the authors’ interpretation can be read separately. Follow a line
+to see what it connects and why. Focus opens with related upstream families folded.
+Choose **Grammar** for labeled examples of a finding, a method and a question.
+When a finding supports a claim and the claim refers back to it, one arrow
+shows the support. Select it to see both records.
+The [authoring guide](current/pipeline/GRAMMAR.md) explains the fields behind each row.
+
+In Discussion, look for **More gluten development**. The proposed explanation
+points to a whole finding, **Crumb density ↑**, enclosed in a small box.
+Click the box to preview that finding without leaving the current card. Click
+the underlined word **gluten** to see its definition instead.
 
 The reader works offline. Start with Results and expand the cake finding, or
 open Methods to follow the experiment. You can also look at the
@@ -88,6 +105,7 @@ For concrete before → after examples of all seven skills, see the
 
 ## Use it on your own paper
 
+The same seven skills work on your own papers. The cake study is an optional demo.
 Keep the package together and give your Codex agent the paper. You can say:
 
 > Read current/CORE_RULES.md and current/pipeline/WORKFLOW.md, then use the Diana
@@ -102,7 +120,7 @@ source code. You'll need your own agent/model access to process a new paper.
 ## How much of my weekly allowance did it use?
 
 **About 3% of my weekly allowance on the $100 Pro plan** for one 32-page paper.
-That's what I saw on my usage meter when I ran Diana on 12 December 2026.
+This measurement comes from the earlier version. That's what I saw on my usage meter when I ran Diana on 12 December 2026.
 
 The main agent and four subagents all used **GPT-6.3 Astra High**. The full run
 took **1 hour 36 minutes**, including scientific review and checks in the reader.

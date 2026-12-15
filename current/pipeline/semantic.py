@@ -3,6 +3,7 @@
 from collections import defaultdict
 from copy import deepcopy
 import re
+from . import grammar
 
 
 VERSION = "0.1.0"
@@ -564,6 +565,9 @@ def compile_stage(draft: dict, inputs: dict, input_records: dict | None = None) 
     require(isinstance(draft, dict) and draft.get("version") == VERSION,
             "Stage 03B requires a version 0.1.0 draft object")
     draft = deepcopy(draft)
+    v2 = grammar.enabled(draft)
+    verbs = grammar.validate_verbs(draft.get("verbs", {})) if v2 else {}
+    references, frame_ids = set(), set()
     draft_format = draft.get("format")
     if draft_format == BLOCK_FORMAT:
         rows, envelope = [draft], {}
@@ -585,6 +589,13 @@ def compile_stage(draft: dict, inputs: dict, input_records: dict | None = None) 
         if draft_format == COLLECTION_FORMAT:
             require(block.get("format") == BLOCK_FORMAT, f"{block_id}: collection requires portable blocks")
         document, unresolved = compile_block(block, packet)
+        for node in document["nodes"]:
+            label = f"{block_id}:{node['id']}"
+            if v2 and node["kind"] == "F":
+                grammar.validate_statement(node.get("v2"), label, verbs, references)
+                frame_ids.add((block_id, node["id"]))
+            else:
+                require("v2" not in node, f"{label}: v2 statements require diana_version 2 and an F frame")
         documents.append(document)
         outputs[f"packets/{block_id}.json"] = packet
         outputs[f"outputs/{block_id}.json"] = document
@@ -597,10 +608,12 @@ def compile_stage(draft: dict, inputs: dict, input_records: dict | None = None) 
         }
         coverage.append({"block_id": block_id, "source_block_ids": source_ids, "claim_ids": claim_ids,
                          "unresolved_arrangement_groups": unresolved, "authored_review_status": document["review"]["status"]})
+    require(references <= frame_ids, f"Unknown grouped statement references {sorted(references - frame_ids)}")
     pending_links = {doc["block_id"]: doc["review"]["pending_links"] for doc in documents
                      if doc["review"].get("pending_links")}
     check_assertion(envelope, "pending_links", pending_links, "Stage 03B collection")
     outputs["paper.semantic.json"] = {
+        **({"diana_version": 2, "statement_grammar": 2, "verbs": verbs} if v2 else {}),
         "id_scope": "Nodes and groups are local to each block_id. Cross-packet attachments remain pending.",
         **envelope, "format": COLLECTION_FORMAT, "version": VERSION, "inputs": records,
         "blocks": documents, "pending_links": pending_links,

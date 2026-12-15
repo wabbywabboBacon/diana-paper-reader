@@ -1,0 +1,31 @@
+{
+  "format": "diana.theme",
+  "version": 1,
+  "name": "Morning Mist",
+  "mode": "light",
+  "typeface": "serif",
+  "textSize": 20,
+  "spacing": 100,
+  "radius": 13,
+  "shadow": 12,
+  "colors": {
+    "canvas": "#edf3f5",
+    "surface": "#fffdf8",
+    "ink": "#19394b",
+    "muted": "#496576",
+    "accent": "#146685",
+    "rule": "#c3d5dc",
+    "wash": "#e7f1f4",
+    "warning": "#9c442e",
+    "block-1": "#daeaf2",
+    "block-2": "#e3eee7",
+    "block-3": "#e8e6f4",
+    "block-4": "#f3e9dc",
+    "edge-process": "#53789c",
+    "edge-supports": "#247662",
+    "edge-challenges": "#ad523c",
+    "edge-explains": "#7661a1",
+    "edge-motivates": "#986429",
+    "edge-neutral": "#687883"
+  }
+}

@@ -65,9 +65,23 @@ compact wording over disconnected topic lists; revisit a group with no coherent
 main statement. A purpose statement on a power card is a reviewed reading aid,
 not a new conclusion. A topic container remains an organizational label.
 
-Write `semantic_front` as compact semantic wording and the reverse as a short natural
-statement of the same meaning. Use [the shared symbols](../../SYMBOLS.md) and plain
-words where symbols are awkward. Use `natural_ref` when an accepted sentence reads
+For new runs follow [the v2 projection contract](../../pipeline/GRAMMAR.md).
+Set `diana_version: 2` and select ordered `title_semantic_refs`. Let the script
+render the front. Each substantive front has one type. Keep distinct findings
+and interpretations on linked cards. Closely related rows of the same type
+can share a front, each retaining its references. A link to an existing parent
+can carry a repeated conclusion only when the full meaning remains accessible.
+Reserve free-text fronts for organization headings and legacy runs.
+
+Keep `statement_grammar: 2`. Render each selected row separately. Apply the same
+grammar to detailed scientific statements, keeping parameters and statistics
+as values. For grouped operands, preserve the two visible levels and supply a
+short label for the first deeper expression. Verify the full content in Details.
+Check negation, question marks and conditions on the correct relation. Inspect
+the existing target, if any, before relying on a local highlight or sidebar preview.
+
+Write the reverse as a short natural statement of the same meaning.
+Use `natural_ref` when an accepted sentence reads
 naturally and expresses the whole card claim with its exact scope. Write fresh
 `natural` for changed scope, combined findings or wording that needs revision.
 Preserve hypothesis/interpretation status and association versus causation. The
@@ -191,6 +205,10 @@ reversal. Never traverse a synthetic parent-to-parent link. Focus does not auto-
 children. Expansion holds outside context fixed; a child's own Focus recalculates
 its context. Collapse projects both endpoints to visible ancestors. Keep genuine
 return links without changing ranks. Back restores positions, faces and expansion.
+In v2 Focus, show the upstream branches folded to their nearest useful parents.
+Expand the relevant children first and allow the remaining siblings on demand.
+Keep the focus anchored and shared paths unique. Inspect lines to recover
+individual statement endpoints. Save theme settings independently of the paper.
 The app owns geometry and state, holding the interacted card anchored; dragging
 changes position only. See the expanded contract for previews, routes and controls.
 

@@ -1,7 +1,8 @@
-import {compileRanks, rankedFocus} from './rank-model.js';
+import {validateStatements} from './statements.js';
+import {compileRanks, focusFamilyPlan} from './rank-model.js';
 import {prepareEquationStories} from './equation-stories.js';
 const PARTS = ['background', 'methods', 'results', 'discussion'];
-export const isFrameReference=m=>m.origin==='stage03b'&&(m.kind==='frame_argument'||(m.kind==='frame_modifier'&&m.semantic_relation==='ARGM-CND'));
+export const isFrameReference=m=>!m.v2&&m.origin==='stage03b'&&(m.kind==='frame_argument'||(m.kind==='frame_modifier'&&m.semantic_relation==='ARGM-CND'));
 const require = (value, message) => { if (!value) throw new Error(message); };
 const array = (value, label) => { require(Array.isArray(value), `${label} must be an array`); return value; };
 const named = (items, key, label) => {
@@ -18,6 +19,7 @@ export function prepareData(raw) {
   require(raw?.format === 'diana.reading-map' && raw.version === '0.1.0', 'Unsupported reading file; expected Diana reading-map 0.1.0');
   require(raw.paper?.id && typeof raw.paper.title === 'string', 'Missing paper identity or title');
   const cards = named(raw.cards, 'id', 'cards');
+  validateStatements(raw);
   require(cards.size > 0, 'The reading file has no cards');
   const grounds = named(raw.grounds, 'ground_id', 'grounds');
   const sources = named(raw.sources, 'block_id', 'sources');
@@ -171,7 +173,7 @@ function artificialCycleEdges(model, ids) {
   const projection=projectLinks(model,ids);
   // These exact back-references share their forward connection in ranked
   // display, so they cannot require an extra card to resolve a feedback loop.
-  const relevant=m=>!model.ranks||!model.pairedReferenceIds.has(m.id);
+  const relevant=m=>m.v2?.type!=='Reference'&&(!model.ranks||!model.pairedReferenceIds.has(m.id));
   const projected=projection.edges.filter(e=>!e.containment&&e.direction==='directed').map(e=>({...e,members:e.members.filter(relevant)})).filter(e=>e.members.length);
   const bad=[];
   for(const component of components(projected.map(e=>[e.source,e.target]))) {
@@ -197,6 +199,24 @@ function artificialCycleEdges(model, ids) {
 function revealArtificialCycles(model, ids) {
   const expansions=[];
   while(true) {
+    // The reviewed order can include a prerequisite without a matching visible
+    // scientific edge. A partial family may fold both ends of an ordered chain
+    // onto its header, creating a false return. Reveal just its hidden endpoint
+    // and project again; never discard or reverse a reviewed prerequisite.
+    if(model.raw.diana_version===2&&model.ranks){
+      const projected=(model.raw.logical_order||[]).map(e=>({
+        a:nearestVisible(model,e.source,ids),b:nearestVisible(model,e.target,ids),e
+      })).filter(({a,b})=>a&&b&&a!==b);
+      const cycles=components(projected.map(({a,b})=>[a,b])).filter(c=>c.length>1);
+      const candidates=new Map();
+      for(const {a,b,e} of projected)if(cycles.some(s=>s.includes(a)&&s.includes(b))){
+        for(const id of [e.source,e.target])if(!ids.has(id))candidates.set(id,(candidates.get(id)||0)+1);
+      }
+      if(candidates.size){
+        const [id]=[...candidates].sort(([a,n],[b,m])=>m-n||a.localeCompare(b))[0];
+        ids.add(id);expansions.push(id);continue;
+      }
+    }
     const bad=artificialCycleEdges(model,[...ids]);
     if(!bad.length)break;
     const candidates=[...new Set(bad.flatMap(e=>e.members.flatMap(m=>[m.source,m.target])).filter(id=>!ids.has(id)))].sort();
@@ -211,13 +231,17 @@ function revealArtificialCycles(model, ids) {
 export function scopeFor(model, view = {}) {
   const {mode = 'overview', section = 'results', focusId, expanded = []} = view;
   const ids = new Set();
-  let title;
+  let title,focusPaths={};
   if (mode === 'focus' || mode === 'branch') {
     require(model.cards.has(focusId), 'Select a card to focus');
     const family = new Set(familyIds(model,focusId));
     ids.add(focusId);
     if (mode === 'branch' || !model.ranks) model.cards.get(focusId).children.forEach(id=>ids.add(id));
-    if (mode === 'focus' && model.ranks) rankedFocus(model,focusId).forEach(id=>ids.add(id));
+    if (mode === 'focus' && model.ranks) {
+      const plan=focusFamilyPlan(model,focusId);
+      plan.ids.forEach(id=>ids.add(id));
+      focusPaths=plan.paths;
+    }
     title = model.cards.get(focusId).title;
     if(mode==='focus' && !model.ranks)for (const link of model.raw.links) {
       if (link.kind === 'containment') continue;
@@ -240,13 +264,14 @@ export function scopeFor(model, view = {}) {
   }
   // Expand one level at a time in the current view. A collapsed ancestor hides
   // descendants even when their own expansion state is remembered.
-  const open=new Set(expanded),pending=[...ids];
+  const open=new Set(expanded),pending=[...ids],all=new Set(view.fullFamilies||[]);
   for(let i=0;i<pending.length;i++)if(open.has(pending[i])){
-    for(const child of model.cards.get(pending[i]).children)if(!ids.has(child)){ids.add(child);pending.push(child)}
+    const id=pending[i], children=!all.has(id)&&Object.hasOwn(focusPaths,id)?focusPaths[id]:model.cards.get(id).children;
+    for(const child of children)if(!ids.has(child)){ids.add(child);pending.push(child)}
   }
   for(const id of view.revealed||[])if(model.cards.has(id))ids.add(id);
   const projection_expansions=revealArtificialCycles(model,ids);
-  return {ids:[...ids],title,projection_expansions,...projectLinks(model,[...ids])};
+  return {ids:[...ids],title,focusPaths,projection_expansions,...projectLinks(model,[...ids])};
 }
 
 export function dataIdentity(raw) {

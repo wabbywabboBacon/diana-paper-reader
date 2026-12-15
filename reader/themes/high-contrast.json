@@ -1,0 +1,31 @@
+{
+  "format": "diana.theme",
+  "version": 1,
+  "name": "High Contrast",
+  "mode": "light",
+  "typeface": "sans",
+  "textSize": 20,
+  "spacing": 100,
+  "radius": 5,
+  "shadow": 0,
+  "colors": {
+    "canvas": "#f1f3f5",
+    "surface": "#ffffff",
+    "ink": "#041420",
+    "muted": "#1d3541",
+    "accent": "#004b87",
+    "rule": "#35495a",
+    "wash": "#e5f1ff",
+    "warning": "#931300",
+    "block-1": "#dceeff",
+    "block-2": "#dff5e8",
+    "block-3": "#e9e6fd",
+    "block-4": "#fff0d3",
+    "edge-process": "#133d77",
+    "edge-supports": "#005c3a",
+    "edge-challenges": "#9a1000",
+    "edge-explains": "#502778",
+    "edge-motivates": "#734600",
+    "edge-neutral": "#263a4a"
+  }
+}

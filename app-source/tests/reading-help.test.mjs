@@ -17,6 +17,7 @@ const {outputFiles: [component]} = await build({
   absWorkingDir: readerDirectory,
   entryPoints: ['src/App.jsx'],
   bundle: true,
+  loader: { '.css': 'empty' },
   write: false,
   jsx: 'automatic',
   format: 'esm',

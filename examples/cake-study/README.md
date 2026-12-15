@@ -1,5 +1,14 @@
 # A very serious imaginary cake study
 
+Open [the offline study](../../reader/cake.html). In Results, expand the
+finding and click the line from mean height. Only the height row of the parent
+lights up. The texture comparison has its own evidence. Flip a card for a
+sentence or choose Source for the invented passage.
+
+Under Appearance, try Midnight or High Contrast. Export your settings and
+import them into another copy of the reader. The [theme guide](../../reader/themes/README.md)
+lists the fields you can edit.
+
 Start with the [illustrated before-and-after walkthrough](WALKTHROUGH.md) to see
 what each of Diana's seven skills does to this same example.
 

@@ -109,7 +109,31 @@ export function compileRanks(model) {
 export function rankedFocus(model,focusId) {
   if(!model.cards.has(focusId))throw new Error('Select a card to focus');
   const family=new Set(),collect=id=>{if(family.has(id))return;family.add(id);model.cards.get(id).children.forEach(collect)};collect(focusId);
-  const links=model.raw.links.filter(l=>l.kind!=='containment'),selected=new Set([focusId]),visited=new Set(),queue=[...family];
+  const links=model.raw.links.filter(l=>l.kind!=='containment'&&l.v2?.role!=='answer'),selected=new Set([focusId]),visited=new Set(),queue=[...family];
   while(queue.length){const current=queue.shift();if(visited.has(current))continue;visited.add(current);for(const link of links){let other;if(link.source===current)other=link.target;else if(link.target===current)other=link.source;else continue;if(family.has(other))continue;const c=model.ranks.compare(other,current);if(c<0){selected.add(other);if(!visited.has(other))queue.push(other)}else if(c>0&&family.has(current))selected.add(other)}}
   return [...selected].sort((a,b)=>model.ranks.sorted.indexOf(a)-model.ranks.sorted.indexOf(b));
+}
+
+// Traverse exact paths first. Collapsing beforehand would allow an unrelated
+// sibling to pull its own entire upstream chain into the focus.
+export function focusFamilyPlan(model,focusId) {
+  if(model.raw.diana_version!==2)return {ids:rankedFocus(model,focusId),paths:{}};
+  const ids=new Set(), paths=new Map();
+  const focusPath=new Set(model.ranks.coordinate.get(focusId).address.slice(2));
+  for(const id of rankedFocus(model,focusId)){
+    const c=model.cards.get(id);
+    let top=id;
+    if(['background','methods'].includes(c.part)&&model.ranks.compare(id,focusId)<0){
+      while(model.parents.get(top)?.length===1){
+        const parent=model.parents.get(top)[0];
+        if(focusPath.has(parent))break;
+        if(!paths.has(parent))paths.set(parent,new Set());
+        paths.get(parent).add(top);
+        top=parent;
+      }
+    }
+    ids.add(top);
+  }
+  return {ids:[...ids],paths:Object.fromEntries([...paths].map(([parent,path])=>
+    [parent,model.cards.get(parent).children.filter(child=>path.has(child))]))};
 }
