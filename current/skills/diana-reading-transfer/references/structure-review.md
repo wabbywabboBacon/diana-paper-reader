@@ -41,16 +41,18 @@ exceptions with reasons; do not add count-warning badges to the reader.
 Small families still expand inline at five or fewer total cards; larger families
 open a branch. Children do not automatically open on section entry.
 
-The overview explains question, approach and main answer using representative
-families and supported projected connections. Role coverage is explanatory,
-not a requirement to label one card from every section. Missing roles and
-disconnected selections require source-based review; genuine independent branches
-or absent roles may be justified. A schema-valid set of isolated findings alone
+Aim for roughly ten Overview cards. Explain the question, approach and main
+answer using representative families and supported projected connections.
+Choose cards for what they explain. A section may have no representative.
+Check missing roles, isolated cards and selections with zero projected links
+against the source. Genuine independent branches or absent roles may be
+justified. A schema-valid set of isolated findings alone
 does not demonstrate a useful overview. Never invent arrows to pass this review.
 
 ## Deterministic audit and primary review
 
-Run from the skill directory:
+The runtime generates the initial diagnostics during compilation and checks the
+sidecar at acceptance. For direct inspection run from the skill directory.
 
 ```text
 node scripts/reader/audit-structure.mjs paper.reading.json structure-audit.json
@@ -58,7 +60,9 @@ node scripts/reader/audit-structure.mjs paper.reading.json structure-audit.json 
 ```
 
 The first command produces diagnostics and stable issue IDs. The second checks
-a primary-authored sidecar bound to the final reading JSON's SHA-256:
+the primary's sidecar against the final reading JSON's SHA-256. Reuse verified
+`reading-evidence.json.placements` for the placement array. The following IDs
+illustrate the shape.
 
 ```json
 {
@@ -78,10 +82,31 @@ a primary-authored sidecar bound to the final reading JSON's SHA-256:
 }
 ```
 
-IDs here illustrate shape, not a fixture. Placements cover all original claims
+For grammar 2, inspect `detail_coverage`. The audit distinguishes plans with
+rows, front-only plans, cards without visible details, inherited groups and
+groups with headings (automatic or authored). It
+uses the reader's visible groups after paragraph splitting and front retention.
+`detail-purpose` flags statements without a visible role. `detail-heading`
+flags repeated or unrecognized headings. Put the test and sample under
+Statistics using the group's scope. Review exceptions in the same sidecar.
+Do not equate a zero repeat count with full coverage.
+
+The audit flags identical structured assertions as `repeated-statement` with
+their card and row locations. Check scope, inputs and evidence. Consolidate
+true repeats or explain the distinct observation in the disposition. Also
+check `possible-overlap` for the same correlation with swapped variables,
+capitalization or changed qualifiers. Directional operations retain their order.
+The script reports candidates. Automatic retention applies only to proven
+identity. Compare paraphrases by meaning during the existing primary review.
+Shared names, numbers or sources alone never justify deleting a result.
+
+Placements cover all original claims
 and each card's claim membership; multiple placements per claim are allowed.
 `main_card`/`child_card` distinguish containment roots from children. `detail`
-references an existing rendered group/row ID under the card's details. Preserve
+references an existing **raw** group, row or setting ID in that card's stored
+`details`, including nested `reading_groups`. A covered raw unit can remain a
+valid evidence placement. Never substitute a generated plan row, a visible
+label or a DOM ID. Check visible purpose and repetition separately. Preserve
 `claims[].card_ids` and `cards[].claim_ids` consistently. The sidecar is review
 evidence, not another app input or duplicate scientific graph.
 

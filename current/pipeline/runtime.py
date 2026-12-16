@@ -178,7 +178,7 @@ def tool_hash(skills, stage):
     if stage in {"04", "05"}:
         module_names.add("ranking")
     if stage == "05":
-        module_names.update({"reading_polish", "reading_equations"})
+        module_names.update({"reading_polish", "reading_equations", "detail_reading"})
     paths = {name: file_hash(path) for name, path in _skill_files(skills, stage).items()
              if not name.endswith(".md") and name != "sealed-release.json"}
     paths.update({f"runner/{name}.py": file_hash(Path(__file__).with_name(name + ".py"))
@@ -249,6 +249,25 @@ def _reader_check(skills, script, *args):
     if result.returncode:
         raise ValueError(f"{script} failed: " + result.stdout + result.stderr)
     return result.stdout.strip()
+
+
+def export_html(data, output, skills):
+    """Create a standalone copy without changing the run or its evidence."""
+    from .reading import render_html
+    data, output = Path(data), Path(output)
+    if output.suffix.lower() != ".html" or output.exists():
+        raise ValueError("standalone output must be a new .html file")
+    template = Path(skills) / STAGES["05"] / "assets/reader.html"
+    data_hash, template_hash = file_hash(data), file_hash(template)
+    _reader_check(skills, "validate-reading.mjs", data)
+    html = render_html(load(data), template)
+    if file_hash(data) != data_hash or file_hash(template) != template_hash:
+        raise ValueError("reading map or shared reader changed during export")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as stream:
+        stream.write(html.encode("utf-8"))
+    return {"output": str(output), "sha256": file_hash(output),
+            "reading_sha256": data_hash, "reader_sha256": template_hash}
 
 
 def checked_outputs(root, stage, directory, inputs, paths, skills):
@@ -400,15 +419,12 @@ def _compile_recipe(root, stage, directory, recipe, immutable, draft, skills):
         else:
             mod = importlib.import_module("." + COMPILERS[stage], __package__)
             decisions = load(saved_draft)
-            if state.get("diana_version") == 2 and decisions.get("diana_version") != 2:
+            if state_at(root).get("diana_version") == 2 and decisions.get("diana_version") != 2:
                 raise ValueError(f"Stage {stage}: new runs require diana_version 2 in decisions.json")
             artifacts = mod.compile_stage(decisions, inputs, metadata,
                                           **({"require_rank_review": True} if stage in {"04", "05"} else {}))
             for name, value in artifacts.items():
                 write(relative_output(directory, name), value)
-            if stage == "05":
-                template = Path(skills) / STAGES[stage] / "assets/reader.html"
-                (directory / "reader.html").write_text(mod.render_html(artifacts["paper.reading.json"], template), encoding="utf-8")
         validation = checked_outputs(root, stage, directory, inputs, immutable, skills)
         revision = directory.name
         record = {"revision": revision, "directory": directory.relative_to(root).as_posix(),

@@ -156,12 +156,77 @@ function checkStrict(raw){
       visit(g.children,where,owned);
     }
   }
+  const groundIds=new Set((raw.grounds||[]).map(g=>g.ground_id));
   for(const c of raw.cards){
     for(const r of c.v2?.rows||[]){
       check(r,c.v2.type,c.id);
       for(const ref of pairs(r.refs,c.id))targets.add(ref);
     }
     visit(c.details,c.id,new Set([...(c.semantic_refs||[]),...(c.front_semantic_refs||[]),...(c.detail_semantic_refs||[])].map(key)));
+    if('detail_headings' in c||'detail_plan' in c){
+      const groupIds=new Set(),edges=[],owners=new Map();
+      function index(groups){
+        for(const g of groups||[]){
+          groupIds.add(g.id);
+          edges.push(...(g.connections||[]));
+          for(const row of [...(g.rows||[]),...(g.shared_settings||[])]){
+            if(row.v2)for(const r of row.semantic_refs||[]){
+              if(!owners.has(key(r)))owners.set(key(r),new Set());
+              owners.get(key(r)).add(g.id);
+            }
+            index(row.reading_groups);
+          }
+          index(g.children);
+        }
+      }
+      index(c.details);
+      if('detail_headings' in c)require(record(c.detail_headings)&&Object.entries(c.detail_headings)
+        .every(([id,title])=>groupIds.has(id)&&text(title)),c.id+': invalid detail heading');
+      if(!('detail_plan' in c))continue;
+      const plan=c.detail_plan,where=c.id+' detail plan';
+      require(record(plan)&&Object.keys(plan).every(k=>['groups','onFront'].includes(k))&&
+        Array.isArray(plan.groups)&&!c.display_coverage?.length&&
+        !c.detail_headings,where+': conflicting or invalid projection');
+      const owned=new Set(pairs(c.detail_semantic_refs,where));
+      const covered=new Set(pairs(plan.onFront,where));
+      require(pairs(c.retained_front_refs||[],where).every(k=>covered.has(k)),where+': missing prior front retention');
+      const front=new Set(c.v2.rows.flatMap(r=>r.refs.map(key)));
+      require([...covered].every(k=>owned.has(k)&&front.has(k)),where+': invalid front retention');
+      for(const g of plan.groups){
+        require(record(g)&&Object.keys(g).every(k=>['title','rows','supported','parallel','arrangement','scope'].includes(k))&&
+          Array.isArray(g.rows)&&g.rows.length&&g.rows.every(record)&&
+          (text(g.title)||(g.rows.length===1&&(g.title===undefined||g.title==='')))&&
+          (g.supported===undefined||typeof g.supported==='boolean'&&(!g.supported||g.rows.length>1)),where+': invalid group');
+        if('scope' in g)require(text(g.scope)&&text(g.title),where+': invalid group scope');
+        if('arrangement' in g)require(['sequence','either','both'].includes(g.arrangement)&&g.rows.length>1&&
+          !g.supported&&!g.parallel,where+': invalid arrangement');
+        if('parallel' in g){
+          const peers=g.supported?g.rows.slice(1):g.rows;
+          const common=r=>JSON.stringify([r.type,r.op,r.b,r.negated,r.condition,r.aspect,r.qual,r.strength]);
+          require(g.parallel===true&&peers.length>=2&&peers[0].b&&peers[0].type==='finding'&&
+            peers.every(r=>common(r)===common(peers[0])),where+': different parallel observations');
+        }
+        for(const {refs,links={},...row} of g.rows){
+          check(row,row.type,where,0,false);
+          const ids=pairs(refs,where);
+          require(ids.length&&ids.every(k=>owned.has(k)),where+': unowned statement');
+          ids.forEach(k=>covered.add(k));
+          require(text(row.a)&&typeof (row.b??'')==='string'&&record(links)&&
+            Object.entries(links).every(([s,id])=>text(s)&&groundIds.has(id)&&
+              [row.a,row.b,row.aspect,row.qual,row.condition].some(v=>v?.includes(s))),where+': invalid term or operand');
+        }
+        if(g.supported){
+          const groupsFor=r=>new Set(r.refs.flatMap(ref=>[...(owners.get(key(ref))||[])]));
+          const target=groupsFor(g.rows[0]);
+          for(const r of g.rows.slice(1)){
+            const sources=groupsFor(r);
+            require(edges.some(e=>e.relation==='supports'&&sources.has(e.source)&&target.has(e.target)),
+              where+': missing support edge');
+          }
+        }
+      }
+      require(covered.size===owned.size,where+': incomplete frame coverage');
+    }
   }
   for(const [ref,where] of references)require(targets.has(ref),where+': missing grouped statement '+ref);
 }

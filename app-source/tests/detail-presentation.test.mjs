@@ -70,6 +70,8 @@ test('statistic matching checks the complete measure name and value',()=>{
 import {readFileSync} from 'node:fs';
 
 const coverage=(hidden_id,target_id,kind='same_fact')=>({hidden_id,target_id,kind,basis:'Reviewed entire meaning',hidden_sha256:'verified upstream',target_sha256:'verified upstream'});
+const splitCoverage=()=>({...coverage('duplicate','a'),card_id:'C',hidden_sha256:'a'.repeat(64),
+ target_sha256:'b'.repeat(64),covered_by:[{id:'front',sha256:'c'.repeat(64)},{id:'b',sha256:'d'.repeat(64)}]});
 const coveredCard=()=>({semantic_front:'Full statement',details:[{id:'root',label:'Root',order:[{row:'a'},{group:'wrapper'},{row:'b'}],rows:[{id:'a',expression:'Identical text',qualifier:'condition A',reading_groups:[{id:'nested',rows:[{id:'leaf',expression:'Nested fact'}]}]},{id:'b',expression:'Identical text',qualifier:'condition B'}],children:[{id:'wrapper',children:[{id:'duplicate',label:'Repeated fact',shared_settings:[{id:'setting',expression:'at rest'}]}]}],connections:[{source:'leaf',target:'b',relation:'supports',evidence:['F1']},{source:'setting',target:'b',relation:'supports',evidence:['F2']}]}]});
 test('whole-unit coverage hides descendants and empty wrappers, preserves raw payload and distinct siblings',()=>{
  const raw=coveredCard();raw.display_coverage=[coverage('a','front','parent_statement'),coverage('duplicate','front')];
@@ -96,6 +98,42 @@ test('row targets and hidden owner connections survive projection',()=>{
  const raw=coveredCard();raw.details[0].children[0].children[0].connections=[{source:'setting',target:'b',relation:'explains'}];raw.display_coverage=[coverage('duplicate','a')];
  const out=prepareCardDetails(raw,new Map());assert.equal(out.detail_projection.connections.length,3);assert.equal(out.detail_projection.aliases.get('setting'),'a');
  const routes=projectDetailConnections(out.detail_projection,new Set(['a','b','root']));assert.ok(routes.some(r=>r.source==='a'&&r.target==='b'));
+});
+test('split coverage keeps contributors and projects original links only onto the primary target',()=>{
+ const raw={...coveredCard(),id:'C',display_coverage:[splitCoverage()]};
+ const out=prepareCardDetails(raw,new Map());
+ assert.deepEqual(out.details[0].rows.map(r=>r.id),['a','b']);
+ assert.equal(out.detail_projection.aliases.get('setting'),'a');
+ const routes=projectDetailConnections(out.detail_projection,new Set(['front','a','b']));
+ assert.equal(routes.length,1);assert.equal(routes[0].source,'a');assert.equal(routes[0].target,'b');
+ assert.deepEqual(routes[0].connections,raw.details[0].connections);
+});
+test('split imports preserve definitions and local identities across all surviving targets',()=>{
+ const raw={...coveredCard(),id:'C',display_coverage:[splitCoverage()]};
+ const ground={ground_id:'G1'},local={local_refs:[{id:'L1'}]};
+ raw.details[0].children[0].children[0].shared_settings[0].terms=[ground,local];
+ raw.v2={rows:[{terms:[ground]}]};
+ const partial=prepareCardDetails(raw,new Map());
+ assert.match(partial.detail_projection.coverage_error,/loses definition/);
+ assert.deepEqual(partial.details,raw.details);
+ raw.details[0].rows[1].terms=[local];
+ const complete=prepareCardDetails(raw,new Map());
+ assert.equal(complete.detail_projection.aliases.get('setting'),'a');
+});
+test('split coverage with invalid imports retains all details',()=>{
+ const split=splitCoverage(),[first,second]=split.covered_by;
+ const variants=[[],null,{},[first,first],[{...first,id:'a'}],[{...first,id:'missing'}],
+  [{...first,id:'setting'}],[{...first,sha256:'bad'}],[{...first,extra:1}]];
+ const cases=variants.map(parts=>[{...split,covered_by:parts}]);
+ cases.push([{...split,kind:'parent_statement'}],[{...split,card_id:'other'}],
+  [split,coverage('b','front')],[{...split,covered_by:[{...second,id:'leaf'}],target_id:'b'},coverage('a','front')]);
+ for(const display_coverage of cases){
+  const raw={...coveredCard(),id:'C',display_coverage};
+  const out=prepareCardDetails(raw,new Map());
+  assert.ok(out.detail_projection.coverage_error);
+  assert.deepEqual(out.details,raw.details);
+  assert.equal(out.detail_projection.aliases.size,0);
+ }
 });
 test('direct imports with missing targets or alias cycles retain all facts',()=>{
  for(const display_coverage of [[coverage('a','missing')],[coverage('a','b'),coverage('b','a')],[coverage('root','leaf')]]){

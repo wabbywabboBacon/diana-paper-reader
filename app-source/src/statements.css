@@ -1,4 +1,6 @@
 .statement-front {white-space:normal;line-height:1.35}
+.statement-front .shared-subject {margin:0 0 3px}
+.statement-front .shared-subject ~ .statement-row {border:0;padding-top:0;margin-top:3px}
 .statement-condition,.statement-aspect,.statement-qual {font-size:var(--detail-size,13px);color:var(--muted,#526976);line-height:1.45}
 .statement-condition,.statement-aspect {font-weight:600;margin-bottom:5px}
 .statement-row+.statement-row {margin-top:calc(9px * var(--spacing,1));padding-top:calc(9px * var(--spacing,1));border-top:1px solid var(--rule,#dde7e7)}

@@ -1,0 +1,9 @@
+.card .statement-index {margin:4px 0 6px}
+.card>.statement-index{padding-inline:var(--card-pad,14px)}
+.card .statement-index button{font:600 12px/1.55 "Segoe UI",sans-serif;padding:3px 0;color:var(--accent,#126278);background:none;border:0;text-align:left;cursor:pointer}
+.card .statement-index button:hover{text-decoration:underline}
+.detail-link-panel section{border-top:1px solid var(--rule,#bcd2da);padding:14px 0}
+.detail-link-panel section p{margin:4px 0 10px;line-height:1.5}
+.detail-link-panel details{font-size:13px;margin:5px 0 10px;color:var(--muted,#506976)}
+.detail-link-panel summary{cursor:pointer}
+.detail-link-panel h4{font-size:15px}

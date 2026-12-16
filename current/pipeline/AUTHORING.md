@@ -119,8 +119,8 @@ run. A portable collection can also be recompiled against its bound inputs.
 
 ## Stage 04
 
-For new runs keep `diana_version: 2` and add the [link grammar](GRAMMAR.md)
-to each link. Keep the original structural fields and evidence below.
+Keep `diana_version: 2` and `statement_grammar: 2`. Add the [link grammar](GRAMMAR.md)
+to every scientific link, alongside the structural fields and evidence below.
 
 The Stage 04 workflow covers original research. The compiler takes `source`,
 `claims`, and `semantic`. It emits `paper.links.json`
@@ -136,25 +136,8 @@ identities, groups, existing links, exact endpoints and source pointers, includi
 connections outside the section. Follow exact references for detail and original
 passages. Read each whole part's source as required by the scientific workflow.
 
-Carry out the five scientific steps in this order.
-
-1. Extend each part separately. Read original passages with local semantics,
-   trace statements and exact links through the part, and organize its supported
-   branches or workflows. Give each block a scientific question or job.
-2. Clean ownership and audit orphans. Consolidate only same-identity units and
-   preserve their evidence. Move material to its proper part and record whether
-   each apparent orphan has an off-scope connection or a supported missing link.
-3. Complete cross-part connections. Select the most precise supported endpoints
-   and preserve all actual inputs to analyses, procedures, and derivations.
-4. Record order and inspect cycles. Record supported reading precedence apart
-   from scientific direction. Retain genuine scientific returns and check that
-   containment, precedence, and projected block precedence are acyclic.
-5. Review and validate. The primary inspects authored relations, ownership,
-   order, and scope. An independent reviewer reads the source first and checks
-   the proposed chains for missing or unsupported links. Resolve checker flags
-   from the source and retain genuine gaps with their exact affected IDs.
-
-Use the prepared `diana.pipeline.04.draft` 0.1.0 envelope. Author these fields.
+Follow the [five ordered decisions](../skills/diana-paper-links/SKILL.md#five-decisions-in-order)
+and keep the prepared `diana.pipeline.04.draft` 0.1.0 envelope. Author these fields.
 
 - `nodes` carries `id`, `label`, `part`, `role`, and explicit boolean `performed`.
   Parts are `background`, `methods`, `results`, and `discussion`. Roles are
@@ -162,12 +145,14 @@ Use the prepared `diana.pipeline.04.draft` 0.1.0 envelope. Author these fields.
   `interpretation`. Only a method can be `performed`. Give each claim-bearing
   node `semantic_refs` as `[packet_id, frame_id]` pairs. Add reviewed `children`
   within the part and set their arrangement. Leaves use `null` or omit it.
+  A fully reviewed mixed family can use `null` when only some siblings depend
+  on one another. Preserve each specific prerequisite.
   The compiler expands the selected frame evidence, adds any explicit
   `claim_ids` and `source_refs`, and derives the graph roots from containment.
   Every Stage 02 claim must have at least one canonical node home.
 - `links` carries `id`, canonical `source` and `target`, `kind` (`study`,
   `reasoning`, or `procedure`), `direction` (`directed` or `symmetric`),
-  `relation`, source-grounded `basis`, and explicit `coverage`. Select only
+  `relation`, source-grounded `basis`, explicit `coverage` and `v2`. Select only
   supported `source_semantic_refs` and `target_semantic_refs` from their
   respective node's provenance. An endpoint with frames requires a nonempty
   selection. Provide `claim_ids` or `evidence_semantic_refs` for the link's
@@ -189,10 +174,21 @@ Use the prepared `diana.pipeline.04.draft` 0.1.0 envelope. Author these fields.
   `order`, `roots`, and `members`. Every canonical node belongs to exactly one
   block of its part. `order` resolves otherwise independent block ties. Block
   sources expand from member evidence and any explicit `source_refs`.
-  `structure.logical_order` supplies `source`, `target`, `basis`, and
-  `claim_ids` or `source_refs` for each reviewed precedence. An optional
-  `link_id` must name a scientific link between those endpoints. The compiler
-  binds the reading structure to the compiled graph hash.
+  Keep each containment family in one block.
+- `structure.rank_review` is required. Use version `"1.0.0"`, `cards` listing
+  every canonical node ID once, and `links` covering every scientific link
+  once. Each decision gives `link_id` or grouped `link_ids`, `disposition`
+  (`order`, `reference` or `return`), `basis` and original `source_refs`.
+  Group only decisions with the same justification and evidence. Only a directed
+  prerequisite may impose order. Answer references never do.
+- Use `structure.logical_order: []` when the reviewed `order` links cover all
+  prerequisites. The compiler derives those constraints. For additional
+  operational or explanatory precedence give `source`, `target`, `basis` and
+  `claim_ids` or `source_refs`. An optional `link_id` must match the exact
+  directed endpoints of an `order` link. The compiler checks sibling and block
+  projections, derives `rank_accounting` and binds the structure to the graph
+  hash. See [ranked reading structure](../skills/diana-paper-links/references/contract.md#ranked-reading-structure)
+  for sequences, mixed families and scope notes.
 
 ## Synthetic examples
 
@@ -216,5 +212,6 @@ graph = links.compile_stage(load(example / "04.decisions.json"), {
     "source": inputs["source"],
     "claims": inputs["claims"],
     "semantic": local["paper.semantic.json"],
-})
+}, require_rank_review=True)
+assert graph["paper.structure.json"]["logical_order"][0]["link_id"] == "measurement_yields_value"
 ```

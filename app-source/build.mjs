@@ -29,4 +29,4 @@ if(outputOption>=0&&(!process.argv[outputOption+1]||process.argv[outputOption+1]
 const output = outputOption>=0 ? resolve(process.argv[outputOption+1]) : resolve(directory,'../reader/index.html');
 (await import('node:fs')).mkdirSync(dirname(output), {recursive:true});
 writeFileSync(output,html);
-console.log(`Built offline index.html (${Buffer.byteLength(html)} bytes); no network dependencies.`);
+console.log(`Built offline reader ${output} (${Buffer.byteLength(html)} bytes).`);

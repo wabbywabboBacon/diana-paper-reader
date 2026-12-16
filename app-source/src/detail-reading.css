@@ -1,0 +1,17 @@
+.card .detail-purpose{padding:8px 0 9px;line-height:1.5}
+.card .detail-purpose+.detail-purpose{border-top:1px solid var(--rule,#cbdfe4)}
+.card .detail-purpose :is(h4,h5){font:600 1em/1.4 "Segoe UI",sans-serif;color:var(--muted,#456277);margin:0 0 5px}
+.card .detail-purpose .detail-line+.detail-line{margin-top:6px}
+.card .detail-purpose .supporting-observations{border-left:2px solid var(--rule,#bfdae3);padding-left:10px;margin:9px 0 2px 3px}
+.card .detail-purpose .detail-text{display:block;min-width:0;overflow-wrap:anywhere}
+.card .detail-purpose .structured-expression br{display:none}
+.card .detail-purpose .structured-expression .relation-arrow{margin-left:.22em}
+.card .detail-purpose .structured-expression{line-height:1.5}
+.card .parallel-observations ul{padding-left:16px;margin:2px 0 4px}
+.card .parallel-observations li::marker{color:var(--accent,#176786)}
+.card .detail-surface .detail-line[data-detail-connection-state] .detail-text,
+.card .detail-surface [data-detail-connection-state]>.detail-line .detail-text{padding-left:6px}
+.card .detail-surface details[data-detail-connection-state]>summary{padding-left:6px}
+
+.card .detail-purpose .detail-scope{font:500 .92em/1.4 "Segoe UI",sans-serif;color:var(--muted,#456277);margin:0 0 4px}
+.card .detail-purpose+.detail-purpose[data-continued]{border-top:0;padding-top:3px}

@@ -102,18 +102,7 @@
         ]
       }
     ],
-    "logical_order": [
-      {
-        "source": "measure",
-        "target": "value",
-        "basis": "The result uses the value produced by the measurement.",
-        "claim_ids": [
-          "A001",
-          "A002"
-        ],
-        "link_id": "measurement_yields_value"
-      }
-    ],
+    "logical_order": [],
     "rank_review": {
       "version": "1.0.0",
       "cards": [

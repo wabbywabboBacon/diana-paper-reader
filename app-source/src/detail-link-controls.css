@@ -1,0 +1,20 @@
+/* Share one narrow margin across all indentation levels. The left arrow
+   gutter opens only while a connection is selected. */
+.card .detail-surface:has([data-detail-select]:not([hidden])){padding-right:25px}
+.card .detail-surface .retained-details:has(>.detail-select:not([hidden])){min-height:24px}
+.card .detail-surface .detail-select{
+ position:absolute;right:0;align-self:flex-start;display:grid;place-items:center;
+ width:24px;height:24px;padding:0;margin:0;border:1px solid transparent;
+ border-radius:6px;background:transparent;color:var(--muted,#436c7d);cursor:pointer;
+}
+.card .detail-surface .detail-select[hidden]{display:none}
+.card .detail-surface .detail-select:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:var(--wash,#e6f2f6);border-color:var(--rule,#bad6df);color:var(--accent,#176786)
+}
+.card .detail-surface [data-direct-relation]::after{
+ content:attr(data-direct-relation);display:block;margin-top:3px;overflow-wrap:anywhere;
+ font:600 11px/1.45 "Segoe UI",sans-serif;color:var(--accent,#176786)
+}
+.card .detail-link-announcement{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}

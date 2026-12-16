@@ -110,6 +110,15 @@ def detail_groups(groups):
 
 
 class ReadingExportTest(unittest.TestCase):
+    def test_explicit_front_retention_reaches_reader_without_losing_raw_frame(self):
+        draft, inputs, records = fixture()
+        reading = compile_stage(draft, inputs, records)["paper.reading.json"]
+        first, second = reading["cards"]
+        self.assertEqual([list(pair) for pair in first["retained_front_refs"]], [["P1", "F1"]])
+        self.assertNotIn("retained_front_refs", second)
+        self.assertTrue(any(row.get("semantic_payload", {}).get("frame", {}).get("id") == "F1"
+                            for group in detail_groups(first["details"]) for row in group["rows"]))
+
     def test_rank_overlay_rejects_duplicate_and_ambiguous_link_decisions(self):
         draft, inputs, records = fixture()
         base = {"version": "1.0.0", "cards": ["M1", "M2", "R1"], "links": [

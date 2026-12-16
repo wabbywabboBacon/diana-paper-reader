@@ -3,6 +3,58 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {prepareData, scopeFor} from './src/map-model.js';
 
+import {omitHeading} from './src/reading-ownership.js';
+import {projectCardDetails} from './src/detail-reading.js';
+
+// A scope (e.g. "Unadjusted · 196 networks") belongs with its data.
+const purposes=new Set(['definition','supporting evidence','measurement','calculation','conditions',
+  'explanation','limitation','method','statistics','earlier work','research gap','research goal',
+  'figure key','table key','assumption','prediction','interpretation','data source','code availability']);
+
+// Check the actual projection, including groups whose original title was
+// removed because its paragraph is shared with other cards.
+function detailCoverage(model,issues){
+  if(model.raw.statement_grammar!==2)return null;
+  const counts={planned:0,front_only:0,no_details:0,inherited:0,heading_overrides:0};
+  const cards=[];
+  for(const raw of model.cards.values()){
+    const c=projectCardDetails(raw,model.grounds);
+    const missing=[],headings=new Set(),titles=new Map();
+    const mode=c.detail_plan?(c.details.length?'planned':'front_only'):
+       !c.details.length?'no_details':c.detail_headings?'heading_overrides':'inherited';
+    counts[mode]++;
+    const clean=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+    function visit(g,ancestor){
+      const rows=[...(g.rows||[]),...(g.shared_settings||[])];
+      const label=clean(g.label);
+      const isStatement=rows.some(r=>clean(r.expression)===label);
+      const named=label&&!['details','objects','value or extent'].includes(label)&&!isStatement&&
+        !g.frontOnly&&!omitHeading(g,model,c);
+      const purpose=named?g.id:ancestor;
+      if(named)titles.set(g.id,g.label.trim());
+      for(const r of rows){
+        if(r.v2&&!g.frontOnly){
+          if(purpose)headings.add(purpose);
+          else missing.push(r.id);
+        }
+        for(const child of r.reading_groups||[])visit(child,purpose);
+      }
+      for(const child of g.children||[])visit(child,purpose);
+    }
+    for(const g of c.details)visit(g,null);
+    if(missing.length)issues.push({id:'detail-purpose:'+c.id,kind:'detail-purpose',
+        card_id:c.id,rows:missing});
+    const labels=[...headings].map(id=>titles.get(id));
+    const exceptions=labels.filter((s,i)=>!purposes.has(clean(s))||
+      (labels.indexOf(s)!==i&&!(c.detail_plan&&labels[i-1]===s&&c.details[i].scope&&
+       !c.details.slice(0,i).some(g=>g.label===s&&g.scope===c.details[i].scope))));
+    if(exceptions.length)issues.push({id:'detail-heading:'+c.id,kind:'detail-heading',
+        card_id:c.id,review:exceptions});
+    cards.push({card_id:c.id,mode,headings:headings.size,unheaded:missing.length,heading_exceptions:exceptions.length});
+  }
+  return {counts,cards};
+}
+
 const PARTS = ['background', 'methods', 'results', 'discussion'];
 const OVERVIEW_ROLES = ['question', 'approach', 'answer'];
 const SECTION_LIMIT = 10;
@@ -245,6 +297,69 @@ function reviewDispositions(value, issues) {
   return [...dispositions.values()];
 }
 
+// A repeated assertion is a review candidate. Only the author can distinguish
+// shared wording from independent observations or a change of scientific scope.
+function repeatedStatements(model) {
+  if(model.raw.statement_grammar!==2)return [];
+  const index=new Map(),overlaps=[];
+  const clean=value=>typeof value==='string'?value.trim().replace(/\s+/g,' '):value;
+  const operand=v=>v?.expr?['expr',key(v.expr)]:v?.items?['items',v.items.map(clean),clean(v.qual)]:clean(v);
+  function key(row,face={}) {
+    return [row.type||face.type||'finding',clean(row.condition||face.condition||''),clean(row.aspect||''),
+      operand(row.a),row.op,!!row.negated,operand(row.b||''),clean(row.qual||''),clean(row.strength||'')];
+  }
+  for(const card of model.cards.values()){
+    const cores=new Map();
+    const hidden=new Set((card.display_coverage||[]).map(x=>x.hidden_id));
+    const retained=new Set((card.retained_front_refs||[]).map(r=>JSON.stringify(r)));
+    function add(row,location,face){
+      // A bare test value belongs to its comparison. Equal p-values across
+      // unrelated comparisons do not identify a repeated scientific claim.
+      const statistic=typeof row.a==='string'&&/^(?:p(?:-value)?|(?:Pearson |Spearman )?r|ρ|K|F|t|n)$/i.test(row.a.trim());
+      const signature=JSON.stringify(statistic?[card.id,...key(row,face)]:key(row,face));
+      if(!index.has(signature))index.set(signature,[]);
+      index.get(signature).push({card_id:card.id,location});
+      // A correlation can be written in either direction. Keep the sign,
+      // negation and directed operations distinct. This is a review key only.
+      const sides=[operand(row.a),operand(row.b||'')].map(x=>JSON.stringify(x).toLowerCase());
+      const symmetric=['pos','neg','corr','association'].includes(row.op);
+      if(symmetric)sides.sort();
+      const core=JSON.stringify([sides,row.op,!!row.negated]);
+      if(!cores.has(core))cores.set(core,[]);
+      cores.get(core).push({location,signature,definition:row.op==='define',symmetric});
+    }
+    card.v2?.rows.forEach((row,i)=>add(row,'front/'+i,card.v2));
+    function visit(groups){
+      for(const g of groups||[]){
+        if(hidden.has(g.id))continue;
+        for(const r of [...(g.rows||[]),...(g.shared_settings||[])]){
+          if(hidden.has(r.id))continue;
+          if(r.v2&&!(r.semantic_refs?.length&&r.semantic_refs.every(ref=>retained.has(JSON.stringify(ref)))))
+            add(r.v2,r.id);
+          visit(r.reading_groups);
+        }
+        visit(g.children);
+      }
+    }
+    if(card.detail_plan){
+      card.detail_plan.groups.forEach((g,i)=>g.rows.forEach((r,j)=>add(r,'purpose/'+i+'/'+j)));
+    }else visit(card.details);
+    // Catch a composite restating a definition with extra scope, or a detail
+    // echoing the front. Distinct controls, values and qualifications need judgment.
+    for(const [core,rows] of cores){
+      if(new Set(rows.map(r=>r.signature)).size<2||!rows.some(r=>!r.location.startsWith('front/'))||
+         !rows.some(r=>r.symmetric||r.definition||r.location.startsWith('front/')))continue;
+      overlaps.push({kind:'possible-overlap',
+        id:'possible-overlap:'+createHash('sha256').update(JSON.stringify([card.id,core])).digest('hex').slice(0,16),
+        locations:rows.map(({location})=>({card_id:card.id,location}))});
+    }
+  }
+  return [...index].filter(([,locations])=>locations.length>1).map(([signature,locations])=>({
+    id:'repeated-statement:'+createHash('sha256').update(signature).digest('hex').slice(0,16),
+    kind:'repeated-statement',locations,
+  })).concat(overlaps);
+}
+
 function audit(inputBytes, reviewBytes) {
   const model = prepareData(JSON.parse(inputBytes));
   const index = claimIndex(model);
@@ -257,6 +372,8 @@ function audit(inputBytes, reviewBytes) {
     .map(block => cardGroup(block.id, block.part, block.roots));
   const overview = overviewScope(model);
   const issues = structuralIssues(sections, groups, overview);
+  const detail_coverage=detailCoverage(model,issues);
+  issues.push(...repeatedStatements(model));
   let review = null;
   if (reviewBytes) {
     const sidecar = record(JSON.parse(reviewBytes), 'review sidecar');
@@ -276,6 +393,7 @@ function audit(inputBytes, reviewBytes) {
     status: review && !unresolvedIssueIds.length ? 'REVIEWED' : 'REVIEW_REQUIRED',
     input_sha256: inputHash,
     paper_id: model.raw.paper.id,
+    detail_coverage,
     card_count: model.cards.size,
     claim_count: index.claims.size,
     sections,

@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .reading_polish import apply_coverage, ground_help
+from .detail_reading import apply_detail_reading, assertion_purpose, inherited_headings
 from .reading_equations import compile_equations
 from .ranking import compile_ranking
 from . import grammar
@@ -233,7 +234,11 @@ class _Transfer:
                 candidates[ref].append(node_id)
         self.detail_specs = {}
         self.frame_owner = {}
-        for spec in self.draft["details"]:
+        self.explicit_coverage = {item.get("card_id") for item in self.draft.get("display_coverage", [])
+                                  if isinstance(item, dict)}
+        declarations = self.draft.get("details", [])
+        _require(isinstance(declarations, list), "Reading details must be an array")
+        for spec in declarations:
             ref = _ref(spec["semantic_ref"], "Reading detail")
             _require(ref not in self.detail_specs, f"{ref}: duplicate detail wording")
             options = candidates[ref]
@@ -250,7 +255,63 @@ class _Transfer:
                 _text(spec, "expression", ref)
             self.frame_owner[ref] = owner
             self.detail_specs[ref] = spec
+        # v2 already has the exact sentence and its operands. Require a human
+        # choice only for ambiguous ownership and uncovered term selectors.
+        if self.v2:
+            for ref in self.frames:
+                if ref in self.detail_specs:
+                    continue
+                options = candidates[ref]
+                _require(len(options) == 1,
+                         f"{ref}: specify its exact Stage 04 owner via card_id; candidates {options}")
+                self.frame_owner[ref] = options[0]
+                self.detail_specs[ref] = {"semantic_ref": list(ref)}
         _coverage(self.detail_specs, self.frames, "Reading detail frames")
+        # A member of a ranked group carries information through its position,
+        # even when its words also appear on the front. Include nested groups.
+        self.ranked_members = set()
+        pending = [ref for ref, group in self.groups.items()
+                   if group.get("arrangement") in ("sequence", "either", "simultaneous", "both")
+                   and len(group["children"]) > 1]
+        while pending:
+            packet, gid = pending.pop()
+            for child in self.groups[packet, gid]["children"]:
+                member = (packet, child)
+                if member in self.ranked_members:
+                    continue
+                self.ranked_members.add(member)
+                if member in self.groups:
+                    pending.append(member)
+
+    def _inherit_front(self, cid, face):
+        """Suppress only the exact frame used to generate an unchanged v2 front."""
+        spec = self.words[cid]
+        if "v2" in spec or cid in self.draft.get("detail_plans", {}) or cid in self.explicit_coverage:
+            return
+        selectors = spec["front_terms"]
+        bound = {tuple(ref) for term in selectors for ref in term["semantic_refs"]}
+        for ref in face["title_semantic_refs"]:
+            detail = self.detail_specs[ref]
+            if self.frame_owner[ref] != cid or "retained_in" in detail:
+                continue
+            # Equal spellings on distinct source nouns are not interchangeable.
+            # Preserve any more specific selector or additional local explanation.
+            if any(term not in selectors for term in detail.get("terms", [])):
+                continue
+            args = set(self._argument_bindings([ref]))
+            if any(arg not in bound and any(self._identities([arg], ref)) for arg in args):
+                continue
+            if ref in self.ranked_members or assertion_purpose(self.frames[ref].get("assertion")):
+                # Keep the step or attribution in context. Reuse only selectors
+                # belonging to this exact frame, never another front row.
+                terms = [term for term in selectors
+                         if all(tuple(r) in args for r in term["semantic_refs"])]
+                self.detail_specs[ref] = {**detail, "terms": terms}
+                continue
+            self.detail_specs[ref] = {
+                **detail, "retained_in": "front",
+                "basis": "Exact inherited 03B statement and bindings on this card front.",
+            }
 
     def _argument_bindings(self, frame_refs):
         refs = []
@@ -849,6 +910,8 @@ class _Transfer:
             if node_id not in self.words:
                 continue
             face = self._face(node_id)
+            if self.v2:
+                self._inherit_front(node_id, face)
             self.term_access[node_id] = (
                 _unique(gid for term in face["front_terms"] for gid in term["ground_ids"]),
                 _unique(lr["id"] for term in face["front_terms"] for lr in term["local_refs"]),
@@ -877,6 +940,12 @@ class _Transfer:
                 "ground_ids": [], "local_refs": [], "issues": _unique(card_issue_ids[node_id]),
                 "details": self._node_details(node_id),
             }
+            # Carry the reviewed choice to the reader. The frame and its
+            # subordinate measurements still belong in the evidence tree.
+            retained = [ref for ref in card["detail_semantic_refs"]
+                        if self.detail_specs[ref].get("retained_in") == "front"]
+            if retained:
+                card["retained_front_refs"] = retained
             for other in contributors[1:]:
                 placement = self.placements[other]
                 original = self.nodes[other]
@@ -1206,6 +1275,16 @@ class _Transfer:
                 "counts": grammar.validate_map(reading, strict=True),
                 "revisions": {cid: word["v2_basis"] for cid, word in self.words.items() if "v2_basis" in word},
             }
+        if self.v2 or "detail_plans" in self.draft or "detail_headings" in self.draft:
+            plans = self.draft.get("detail_plans", {})
+            headings = self.draft.get("detail_headings", {})
+            defaults = inherited_headings(reading, plans, headings)
+            if defaults:
+                evidence["inherited_headings"] = defaults
+                headings = {**headings, **{cid: {**titles, **headings.get(cid, {})}
+                                           for cid, titles in defaults.items()}}
+            evidence["detail_inputs"] = apply_detail_reading(
+                reading, plans, headings)
         return json.loads(_serialized({"paper.reading.json": reading, "reading-evidence.json": evidence}))
 
 

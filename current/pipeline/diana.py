@@ -50,6 +50,9 @@ def main(argv=None):
     item.add_argument("--run", type=Path, required=True)
     item.add_argument("--review", type=Path, required=True)
     item.add_argument("--structure-review", type=Path, help="Stage 05 placement and overview audit sidecar")
+    item = sub.add_parser("export-html", help="preload a reading map in a standalone offline reader")
+    item.add_argument("--data", type=Path, required=True, help="paper.reading.json")
+    item.add_argument("--output", type=Path, required=True, help="new .html file")
     item = sub.add_parser("lookup")
     item.add_argument("file", type=Path)
     item.add_argument("id")
@@ -98,6 +101,8 @@ def main(argv=None):
         elif args.command == "accept":
             result = runtime.accept(args.run, args.stage, args.review, args.skills_root,
                                     structure_review=args.structure_review)
+        elif args.command == "export-html":
+            result = runtime.export_html(args.data, args.output, args.skills_root)
         elif args.command == "lookup":
             value = common.load(args.file)
             if isinstance(value, dict) and value.get('format') == agent_inputs.PACKET_FORMAT:

@@ -1,7 +1,7 @@
 # Review hierarchy and the author's argument
 
-Use during Stage 04 step 1 and verify in step 5. Keep ownership cleanup, cross-part
-linking and order/cycle review in their existing positions. The source establishes
+Use during Stage 04 step 1 and verify in step 5. Use the ownership and order
+sections in steps 2–4. The source establishes
 the scientific relationships; the graph is an inventory to check, not evidence
 that every relationship has already been captured.
 
@@ -65,6 +65,67 @@ or sufficient. Preserve proposed explanations and interpretations as such. Do
 not supply omitted premises, complete an unfinished argument, or fabricate a
 test/comparison because the ingredients happen to exist.
 
+## Group for a scientific purpose
+
+Background arguments often converge on a question. A Methods block brings
+together the preparation, actions, analyses and detail needed for one job.
+Experiments can enclose several workflows. Put shared preparation in one earlier
+home and link it to each actual consumer. Shared software or a statistical
+category alone tells little about which work belongs together. In Results, trace
+the developing argument alongside the hierarchy. Read Discussion independently,
+then place each statement according to what it says.
+
+At each level distinguish the main work, a distinct supporting step or finding,
+and content explaining that unit. A/C records provide evidence. Notation and
+equivalent formulations can explain one operation. A parent finding needs its
+own supported combined statement and sources. A topic heading can remain a group.
+Compare parent, children and siblings by meaning. Consolidate paraphrases across
+paragraphs and captions with all original claim, frame and source IDs, and put
+a shared heading once at its common level. Preserve distinct populations,
+replications, conditions and conflicts. Related findings, interpretations and
+future tests may need links without containment. Keep precise child-to-interpretation
+edges even when an overview will show the parent.
+
+## Ownership and cross-part checks
+
+Use the declared selection, with an explicit 0 or 1 for every original scientific
+block. Missing decisions are unreviewed. Bring necessary outside context into
+the selection. Methods runs can stop at reviewed outputs. Results and claim
+runs need their producing and supporting chains. Keep the complete Stage 01
+source for lookup.
+
+Parts cannot contain one another. A method described in Results belongs in
+Methods. Complete the receiving unit from the available source. Keep experiments,
+cohorts and combined treatments as local identities. Preserve upstream disputes
+in the review record. A shared object or procedure has one canonical home.
+Log moves and identity aliases, split mixed units, and replace removed
+attachments with exact links or explicit gaps.
+
+Trace actual analyses under the specific experiment. If M1 produced F1 and M2
+produced F2, keep both child-level edges even when F1 and F2 sit under C.
+A broad experiment label or an earlier general analysis group can hide which
+procedure produced each finding. Earlier steps may reach findings through later
+analyses. Enumerate shared settings and applicability only where supported.
+Check all intervening inputs against [the graph contract](contract.md).
+
+## Order and relationship checks
+
+Follow the [v2 link grammar](../../../pipeline/GRAMMAR.md) and
+[shared symbols](../../../SYMBOLS.md). Use short accurate relation verbs while
+preserving original kinds and exact coverage markers. A grouped operand can
+point to a result for inspection without creating evidence or rank. An answer
+points back to its question as a Reference. Preserve multiple meanings between
+the same nodes and the specific reason for each.
+
+Use `sequence` only with procedural evidence. Keep `simultaneous`, `either`
+and `independent` distinct. A fully reviewed mixed family may use null, for
+example A precedes B while C remains independent. Explanatory prerequisites
+can affect reading order without implying a procedure. Order checks before or
+after a finding according to their dependency. Parts read Background → Methods
+→ Results → Discussion. Use source order to break peer ties. Preserve genuine
+returns without forcing forward precedence. Inspect endpoints of every directed
+cycle together, including mixed groups or unsupported reciprocal arrows.
+
 ## Review evidence
 
 An independent reviewer reads the original passages with local semantics before
@@ -74,6 +135,12 @@ reasoning with actual exact relations or valid chains. The primary resolves
 disagreements from the source: the reviewer
 may propose an unsupported link. Review complete assignments and connections, not
 whether another reviewer reproduces the first sketch.
+
+Check inherited pending references against the actual source and available
+supplements. Distinguish identified graph targets, ambiguous text, unavailable
+figures or supplements and external citations. A resolved citation alone shows
+neither inspection of the cited material nor a scientific relationship. Record
+what was available and what was checked.
 
 Keep the concise source/node/link evidence in the existing review record. Correct
 verified omissions and broad endpoints; record genuine source limitations. Do not

@@ -1,80 +1,122 @@
-# Compact Stage 05 reading declarations
+# Stage 05 reading declarations
 
-In new runs keep `diana_version: 2` and use the [v2 projection rules](GRAMMAR.md).
-Select the front with `title_semantic_refs`. The compiler generates the
-`semantic_front` shown in the legacy example below except for structural
-headings. Keep exact term selections. Any new cross-card semantic connection
-requires its reviewed v2 classification.
-
-This is the input to `compile 05`, not a new reader format. Follow the
-[Stage 05 skill](../skills/diana-reading-transfer/SKILL.md) for scientific wording,
-placement and visual review. All inputs must be matching accepted files:
-`source`, `claims`, `local`, `ground`, `semantic`, `links`, `structure`.
-
-The model authors wording and explicit placement decisions. Code copies exact
-source text, definitions, scientific frames, values, groups, order and link scopes
-from those inputs. It computes IDs, references and output indexes. It never chooses
-a new family, merges different findings or derives a scientific claim from a label.
+Use the [Stage 05 skill](../skills/diana-reading-transfer/SKILL.md) for decisions
+and [runtime](README.md) for commands. Start with the prepared
+`diana.pipeline.05.draft` and matching accepted `source`, `claims`, `local`,
+`ground`, `semantic`, `links` and `structure`. Keep both v2 markers.
 
 ## Declaration
 
+This example uses the [synthetic measurement](AUTHORING.md#synthetic-examples).
+Those input fragments omit source page metadata required by the reader. For a
+local compiler example only, give each synthetic source block `"pages": [1]`
+before compiling 03B. Use exact accepted pages in a paper run.
+
 ```json
 {
-  "paper": {"id": "example", "title": "Example paper", "subtitle": "A treatment response example"},
+  "format": "diana.pipeline.05.draft",
+  "version": "0.1.0",
+  "diana_version": 2,
+  "statement_grammar": 2,
+  "paper": {"id": "example", "title": "Sample measurement", "subtitle": "A synthetic example"},
   "cards": {
-    "R1": {
-      "semantic_front": "Treatment → response ↑",
-      "natural": "The treatment increased the measured response.",
-      "title_semantic_refs": [["P1", "F1"]],
-      "front_terms": [
-        {"text": "Treatment", "semantic_refs": [["P1", "N1"]]},
-        {"text": "response", "semantic_refs": [["P1", "N2"]]}
-      ]
+    "measure": {
+      "title_semantic_refs": [["S01.P001", "F_measure"]],
+      "front_terms": [{"visibility": "internal", "semantic_refs": [["S01.P001", "N_sample"]]}],
+      "natural_ref": {"input": "claims", "id": "A001"}
+    },
+    "value": {
+      "title_semantic_refs": [["S02.P001", "F_value"]],
+      "front_terms": [{"visibility": "internal", "semantic_refs": [["S02.P001", "N_sample"]]}],
+      "natural": "The sample measured 2 units."
     }
   },
-  "details": [
-    {"semantic_ref": ["P1", "F1"], "retained_in": "front", "basis": "The front states this same finding."}
-  ],
+  "details": [],
   "block_introductions": {
-    "B1": {"text": "The researchers measured the response after treatment.", "card_ids": ["R1"]}
+    "sample_measurement": {"text": "The researchers measured the sample.", "card_ids": ["measure"]},
+    "sample_result": {"text": "The measurement yielded 2 units.", "card_ids": ["value"]}
   },
-  "overview": ["R1"]
+  "overview": ["measure", "value"]
 }
 ```
 
-IDs above are illustrative. Supply `natural` or `natural_ref`, exclusively. A
-`natural_ref` such as `{"input":"claims","id":"A086"}` uses the accepted claim's
-`natural` verbatim. Use `{"input":"semantic","id":"A086"}` to reuse its accepted
-03B `normalized` sentence. The ID must belong to the exact title frame evidence.
-Use the reference only after checking the entire card statement and its qualifiers.
-The compiler records its origin in `reading-evidence.json.working_titles` and
-uses the resolved wording as `title` by default. Supply a nonempty separate title
-only when helpful for search/navigation.
-`cards` keys are canonical Stage 04 node IDs. Each Stage 04 node has exactly one
-main-card or detail placement. Wording must express the paper's actual meaning;
-its source wording remains separately accessible. `title_semantic_refs` records
-the frames supporting the title. `front_terms` binds exact literal words in
-`semantic_front` to already recorded identities; it is not a synonym search.
+### Front, reverse and introduction
 
-Each owned frame has one `details` declaration. Use `expression` and optional
-`terms` for a displayed detail, or `retained_in: "front"` with a basis when the
-same statement is already fully represented in the front. For ownership shared
-by multiple Stage 04 nodes, `card_id` explicitly chooses the canonical owner.
-Code does not pick the first matching card.
+Key `cards` by canonical 04 node ID. Account for every node once as a main or
+child card, or through `placements` below. Each card requires ordered
+`title_semantic_refs` and `front_terms` (empty when no identities need binding).
+A claim-free organizational group may use empty title refs and a heading in
+`semantic_front`. For substantive cards the compiler generates `semantic_front`
+from the selected frames. Bind literal words in that generated text.
 
-Additional fields:
+Choose the main action, finding, question or prediction at the card's level.
+Keep actor, action and object clear. Preserve experiment and condition
+distinctions even when a child opens alone. Each substantive front has one
+statement type. Related rows of that type can share a front. Separate findings
+from interpretations using their actual evidence links. Keep negation, question
+marks, direction, uncertainty and significance on the right relation. Follow the
+[v2 projection rules](GRAMMAR.md) for shared conditions, two visible levels of
+grouped operands, readable labels for deeper expressions and full trees in
+Details. A reviewed replacement front requires `v2` and `v2_basis`. Check its
+operation, exact scope, values and qualifications. Inspect an existing reference
+target before relying on it to convey a repeated statement.
+
+Supply exactly one of `natural` or `natural_ref`. Reuse a claim's verbatim
+`natural` with `{"input":"claims","id":"A001"}` or its accepted 03B
+`normalized` with `{"input":"semantic","id":"A001"}`. Check that the sentence
+expresses the whole claim with its scope and belongs to the title frame
+evidence. Write a fresh, short natural reverse for changed scope, combinations
+or awkward wording. Preserve hypothesis and interpretation status and the
+distinction between association and causation. The compiler records reuse in
+`reading-evidence.json.working_titles` and defaults `title` to this reverse.
+Add a separate title only for a useful search or accessibility distinction.
+Original quotations remain in Source.
+
+For every block write one or two short introductory sentences naming the actual
+actors, tasks, questions or findings. Bind them to supporting `card_ids` so code
+can recover source references. A supporting card outside the block creates no
+membership or link. The introduction also appears in partial Focus views. A
+statement of purpose needs evidence and must preserve the status of the claim.
+
+### Inherited frames and exceptions
+
+Code carries forward the 03B statements, groups, order, values, settings,
+calculations, bindings and links. `details` defaults to `[]`. Omit a frame
+when it has one owner and needs no new selectors. The compiler generates its
+v2 `expression` from the accepted statement. It can retain an identical frame
+on its owning front when its exact bindings are covered there. Additional
+measurements and links remain available. A revised front, custom detail plan
+or explicit display coverage requires its own coverage decisions.
+
+Add one `details` record per exception. Use `semantic_ref: [packet_id, frame_id]`
+and add the relevant fields below.
+
+- `card_id` chooses the exact 04 owner if several nodes cite this frame.
+- `terms` supplies missing Ground/local selectors, including internal bindings.
+  Use exact argument references and the words of the generated frame.
+- `retained_in: "front"` with `basis` records reviewed full coverage by the
+  owning front. Preserve every identity and any distinct information below it.
+
+### Placement and link fields
 
 | Field | Meaning |
 |---|---|
-| `placements` | Explicitly move a Stage 04 node into structured detail on an existing card: `{node_id,card_id,expression?,terms?,basis}`. Same-block ownership and reviewed order must remain representable. |
+| `placements` | Explicitly move a Stage 04 node into structured detail on an existing card: `{node_id,card_id,expression?,terms?,basis}`. Keep the same block and reviewed order. Only a single owned frame can supply this placement without an explicit expression. Placement terms require an expression. |
 | `local_targets` | Map a paper-specific local identity to its canonical card: `{LOCAL_ID:{card_id,target_scope?}}`. |
-| `semantic_connection_reviews` | Record `{source:[packet,frame],target:[packet,frame],kind,relation,basis,claim_ids?,link_id?,source_text?,target_text?}` for an existing cross-card 03B connection. `claim_ids` selects evidence-distinct records; without it the review applies to parallel evidence for that same relationship. |
+| `semantic_connection_reviews` | Record `{source:[packet,frame],target:[packet,frame],kind,relation,basis,claim_ids?,link_id?,v2?,source_text?,target_text?}` for an existing cross-card 03B connection. `claim_ids` selects evidence-distinct records; without it the review applies to parallel evidence for that same relationship. |
 | `internal_endpoints` | Exact source/target frame selections for internal Stage 04 links where needed. An override cannot narrow a multi-frame scope. |
 | `rank_review` | Version `1.0.0` supplement for newly exposed semantic links and affected projection decisions; accepted Stage04 review is inherited. See complete ranking below. |
 
-Scientific words open Ground definitions. Useful named experiment, task, dataset
+### Bindings
+
+Scientific words open Ground definitions. Use a meaningful literal phrase or
+recorded acronym, even when the paper uses a different name from Ground. Keep
+the 03A occurrence fixed. Never infer a global synonym or append canonical
+names to provide access. Preserve unmatched information in ordinary details.
+Useful named experiment, task, dataset
 or analysis references may navigate to their reviewed method/card through
-`local_targets`; generic local meanings do not need visible links. A genuine
+`local_targets`. Mark a broader procedure as a related reference. Generic local
+meanings do not need visible links. A genuine
 collection phrase can select several recorded identities. Overlapping selectors
 do not establish a collection and must not be unioned into one popup.
 
@@ -86,8 +128,9 @@ terms may omit `text` (the output then contains `text: ""`), or supply a string
 without requiring its presence in the expression. All identity membership checks
 still apply. Ordinary terms require nonempty text present in the owning expression.
 Use internal terms for generic local identities and identities without precise
-displayed wording. Legacy `binding_role: "components"` remains parseable with its
-exact owning-statement selector, but sentence-wide visible fallbacks are deprecated.
+displayed wording. Avoid sentence-wide selectors. After normalization check
+changed and overlapping selectors on the visible words. A valid identity in
+the export does not guarantee a reader can open it.
 
 Optional `local_note` is a nonempty string containing an explicitly reviewed,
 paper-specific explanation alongside Ground. It requires both Ground and local
@@ -118,7 +161,7 @@ a mixed reviewed family can use null arrangement while its exact dependencies
 order the relevant children. Conflicting independence or a collapsed projection
 conflict requires an affected declaration correction, not invented scientific links.
 Original node/frame/link endpoints, internal order and projection evidence remain
-available. Older reading files remain readable without these additive fields.
+available.
 
 ## Focused runs
 
@@ -151,22 +194,141 @@ raise errors. Cycles retain their closing relation without recursive expansion.
 
 Stage 04 links retain the original link and precise endpoint placement in the
 export. Several evidence records for the same displayed relationship remain
-distinct records. A cross-card local semantic connection must either map to an
-exact corresponding Stage 04 edge or be explicitly reviewed for visible transfer.
-Reversing its direction or widening/narrowing its scope fails validation.
+distinct records. For a cross-card 03B frame connection use `semantic_connection_reviews` to
+identify its exact 04 counterpart by `link_id` or classify the visible link
+with the [v2 link grammar](GRAMMAR.md) and supplement rank review. A frame
+modifier defaults to a modifier reference. Keep the original direction and
+scope. Preserve argument, relationship-reference and logic links.
 An internal multi-frame endpoint gets an exact scoped detail. Internal symmetric
 or undirected relationships require separate cards because the unchanged detail
 renderer draws directed arrows only.
 
-The resulting `paper.reading.json` uses the existing reader contract. The companion
-`reading-evidence.json` records canonical placements, original references and
-transfer decisions for inspection. `reader.html` preloads that JSON into a copy
-of the generic reader. It does not edit the shared app or the upstream inputs.
+Keep packet-qualified endpoints, evidence and precise applicability for each
+relationship, including distinct meanings between the same pair. A projected
+family link leads to its actual child endpoints. Never copy a sibling's method
+or settings to another child. Preserve nested and nonadjacent cross-frame links
+at the smallest containing group without reordering children. If ownership
+is ambiguous, resolve it from evidence.
 
-Review the authored wording/placement and generated diagnostics, then complete the schema, ranked scopes,
-structure/overview sidecar and rendered review described in [README.md](README.md).
-Keep the current skill's soft count reviews and source-led primary checks; a
-compiler pass cannot certify readability or scientific completeness.
+## One-home review
+
+For each visible child, identify what a reader learns beyond its parent and
+peers. Keep the added step, parameter, evidence, result or qualification in the
+same semantic grammar. Move a shared heading or condition to the common level.
+When a source group feeds several cards, the source heading describes the whole
+group. Check that it still describes each projected subset. Never turn another
+child's topic into this card's detail. Use short purpose labels only where useful.
+
+* Entire fact on the front → reuse exact automatic retention or declare
+  `retained_in: "front"` with the reason for a reviewed paraphrase.
+  `retained_front_refs` lets the reader skip the repeated statement while
+  keeping new measurements and links.
+  Automatic coverage leaves steps, alternatives and simultaneous actions in
+  their original positions. It also keeps earlier work, gaps and goals visible
+  when their attribution depends on a detail heading. A reviewed exception
+  must preserve that information.
+* Duplicate details in one card → use reviewed `display_coverage` below.
+  Preserve independent qualifiers, conditions and additional evidence.
+* Duplicate across cards → consolidate at Stage 04 or use the reviewed placement
+  mechanism for the same scientific unit. Preserve sources and link to the owner.
+  Different findings can share words or values. Keep their distinguishing scope.
+
+For example, a front stating that activity recordings are unavailable already
+covers “no direct activity measurements”. A useful detail explains how researchers
+would normally use recordings to constrain a model. If there is no new information,
+omit the display unit. Preserve its underlying provenance.
+
+## Detail reading
+
+Use existing groups by default. Give a group one short heading explaining its
+role under the visible claim. Preserve earlier work, assumptions, predictions
+and interpretations as such. A single row can still require a heading. A number
+under an unambiguous comparison often needs none. Keep exact r and p values in
+Details even when significance is on the front. Reuse the existing authoring
+review. Scripts flag exact repeats and possible partial repeats of definitions
+or fronts, without deleting either side. Resolve changed or uncertain cases in
+context. A repeated p-value on unrelated cards is not evidence of duplication.
+
+Apply this to every child and root. When no details add meaning, omit the panel.
+Never hard-code step numbers. Keep the original sequence even when only one
+step remains visible. A shared heading appears once. For instance, “One point
+represents one animal” needs the Figure key and plot identifier if its parent
+does not identify the plot.
+
+Use **Definition, Supporting evidence, Measurement, Calculation, Conditions,
+Explanation, Limitation, Method, Statistics** by default. For a distinct role,
+use Earlier work, Research gap, Research goal, Assumption, Prediction,
+Interpretation, Figure key, Table key, Data source or Code availability.
+Other precise headings and self-explanatory rows can pass with a reviewed
+exception. A test name or subset alone tells the reader where a result comes
+from and leaves its purpose unclear. Keep that information below the role.
+
+The compiler fills clear purposes from structured evidence, such as a prior
+evidence tag, a definition, a method, calculation operands or an unambiguous
+statistic and p-value pair. When direct siblings have the same clear purpose,
+use their existing group to show it once and retain its scope, such as a plot
+identifier. A finding alone cannot establish the group's purpose.
+Resolve ambiguous roles or scope changes while writing the card. Preserve prior
+work as Background and mark the transition to current findings once.
+
+Two optional fields are keyed by card ID.
+
+* `detail_headings` maps existing raw group IDs to local heading strings.
+  A reviewed heading takes precedence over the automatic choice. Retain the
+  original group and sequence.
+* For a card needing a different grouping, `detail_plans` supplies the complete
+  reviewed display for that card. The compiler stores it as `card.detail_plan`
+  alongside the unmodified details. Do not combine a plan with `detail_headings`
+  or `display_coverage` on that card. Keep ordinary
+  ordered steps, nested operands, branching choices and shared settings in
+  their original groups. Use `display_coverage` for simple duplication.
+
+```json
+{
+  "detail_plans": {
+    "R1": {
+      "onFront": [["P1","F1"]],
+      "groups": [{
+        "title": "Statistics",
+        "scope": "Unadjusted · 196 networks",
+        "rows": [
+          {"type":"finding","a":"Pearson r","op":"equals","b":"0.53","refs":[["P1","F2"]]},
+          {"type":"finding","a":"p","op":"lt","b":"0.001","refs":[["P1","F2"]]}
+        ]
+      }]
+    }
+  }
+}
+```
+
+The example uses illustrative IDs. The union of `onFront` and row `refs` must
+equal the card's detail frame inventory. Include any prior front retentions
+in `onFront`. Front retention requires an actual front reference. Use
+`groups: []` for a fully covered card and avoid empty individual groups.
+A group can give a shared `scope` under its title. Use separate
+adjacent groups with the same purpose and distinct scopes for parallel tests.
+The reader shows the common heading once. Row-specific conditions stay on
+their rows. Stage 05 derives order from original sibling groups and exact
+block/frame references. When every displayed row maps to a distinct step,
+the compiler orders the rows and inherits sequence, either or simultaneous
+(display code `both`). The reader numbers sequences automatically. Leave
+`arrangement` out for inherited order. Supply it only for reviewed regroupings
+whose order spans separate source groups. It requires at least two rows and
+cannot combine with parallel or supported. Merged or split steps never create
+extra ranks. Conflicting orders stop export. Use ordinary groups
+for deeper nesting. Rows use the paper's v2 vocabulary
+and text operands. Optional `links` maps literal phrases to Ground IDs.
+Preserve distinct measurements, conditions, source scope and useful term links.
+Coverage by ID alone cannot verify meaning. If one frame supplies multiple
+rows, put its link destination first. Cross-card previews use the original
+records. Unchanged cards need no custom plan.
+
+Set `supported: true` on a group only when each later row has an explicit
+support link to the first. The reader shows “Supported by” once. Optional
+`parallel: true` lets peer findings share an identical relation, object and
+qualifications. Keep distinct source rows and leave them separate when they
+have different outcomes, contexts, or additional links to inspect. The
+compiler records per-card input digests in `reading-evidence.json.detail_inputs`.
 
 ## Reviewed display coverage
 
@@ -196,6 +358,11 @@ the fully covered subunit or retain/reword the additional information normally.
 Distinct supporting findings are not redundant merely because their parent
 summarizes them. Retain definition access on the surviving meaningful words.
 
+For a combined fact covered by multiple visible units, use `same_fact` with
+one primary `target_id` for navigation and add `covered_by` entries shaped
+like `{"id":"other-visible-unit","sha256":"inventory-digest"}`. The combined
+targets must preserve every Ground and local identity. Keep all targets visible.
+
 Both hashes bind the reviewed complete content, including qualifiers and nested
 details. Unknown/cross-card IDs, stale hashes, self-targets, hidden targets,
 overlapping hidden subtrees and alias cycles are rejected. Coverage belongs to
@@ -219,10 +386,21 @@ One compact group-level authoring/review pass is sufficient; no per-noun task.
 
 ## Equation stories
 
-Optional `equation_stories` are reading-only explanations, separate from Ground
-identity, semantic calculations and scientific links. One story can serve several
-equations and repeated uses of the same calculation. Author once in Stage 05,
-after the scientific meaning is settled:
+Consider every source equation and recorded calculation. Explain unfamiliar
+calculations for readers outside the field. Only ordinary counts and totals,
+arithmetic, proportions and percentages, arithmetic means and simple unit
+conversions can be exempt, and only when the quantities and result also have
+clear everyday meanings. Even simple addition of unfamiliar quantities needs
+an explanation. If no equation is supplied, explain the reported procedure
+in ordinary details. Never invent an equation.
+
+Use `equation_stories` for reading help after meaning is settled. Keep concept
+definitions in Ground. Explain the mathematical purpose, inputs, operation and
+meaning of the output in ordinary words. Attribute a purpose to the authors only
+when supported. Reuse one ordered story for a calculation with multiple equations
+and repeated uses. Retain source expressions, semantic attachments and symbol
+meanings. Review new prose and attachment in the ordinary wording review. The
+example illustrates one step of a coarse-graining procedure.
 
 ```json
 {
@@ -280,37 +458,51 @@ Short expressions may use `inline`; long expressions use `detail` with a short
 semantic front. Typesetting never replaces `expression`, its provenance or the
 story. Retain readable source text when markup cannot render.
 
-## Detail presentation
-
-Named, indented groups show containment. Only `sequence` groups receive numbered
-steps; numbering does not infer order for independent siblings. `simultaneous`
-and `either` keep their existing meanings. Selecting a detail highlights its direct
-connections, projected through reviewed coverage and collapsed ancestors. Clicking
-elsewhere clears selection. Arrows have a separate gutter outside bullets/text;
-the full relationships, direction and evidence remain in the map.
-
 ## Review scope
 
-Use the prepared `agent/index.json`, section inventories and `agent/paper-graph.json`
-to find exact statements, placements, links and source. Retrieve underlying records
-when inspecting scope or evidence.
+Start from `agent/index.json`, section inventories and `agent/paper-graph.json`.
+Open the exact source and semantic records for decisions under review. Check
+new and changed fronts, reverses, separate titles, introductions, combinations,
+ownership, group purpose, bindings and coverage. Verify that a reused sentence
+fits the entire claim. For broad caption or detail attachments, record retained
+owners and removed duplicate displays. Resolve conflicting Ground identities,
+ambiguous coverage and other flags against source in this review. Keep uncertain
+rows visible and report the outstanding decision.
 
-Review all new wording, changed ownership/grouping and explicit coverage decisions
-against accepted semantics, resolving discrepancies against source. Exact unchanged
-copied details receive deterministic preservation checks; do not read the whole
-expanded JSON again merely to attest that copying occurred. Review exact sentence
-reuse against the card's full claim. Keep all-scope script audits and record actual
-review coverage plus exceptions/corrections in the existing ledger.
+Reuse verified unchanged information when identity, owner, grouping, bindings,
+values, qualifiers and connections survive exactly. Numbering and layout alone
+need no scientific review. Run deterministic rebuild, source and reference
+checks, claim and frame coverage, grammar, schema, graph projection, all-scope
+ranked audits and the [structure audit with its final review sidecar](../skills/diana-reading-transfer/references/structure-review.md#deterministic-audit-and-primary-review).
+Use the original detail IDs from `reading-evidence.json.placements` for sidecar
+placements. Assess the **visible** groups in `detail_coverage` across all cards.
+Record actual coverage, corrections and exceptions in the existing review evidence.
 
-Run from `current/` for the Stage 05 skill's selected rendered views:
+With an unchanged reader inspect **Overview and one complex Focus** with Details
+open. Run from `current/` using Playwright and installed Edge.
 
 ```text
-node skills/diana-reading-transfer/scripts/reader/review-paper.cjs --reader READER.html --data PAPER.reading.json --output NEW_DIRECTORY
+node skills/diana-reading-transfer/scripts/reader/review-paper.cjs --data PAPER.reading.json --output NEW_DIRECTORY
 ```
 
-The script uses installed Edge, captures Overview, nonempty parts and one Focus
-with available Details opened, and saves a report. `--focus CARD_ID` selects an
-exact card for the representative view. `--playwright PATH` and `--edge PATH`
-can supply local installations. Inspect the captures and check one representative
-formula against its source in Focus when present. The report records browser
-results and identifies a candidate expression when found.
+The script uses the shared reader by default. Inspect captures and interactions
+for readability, term and detail access, overlap and connection routes. Include
+a representative equation when available, comparing the displayed formula with
+its source. Use `--focus CARD_ID` to choose a better example if needed. If no
+card has visible details, record that limitation. Recheck affected views for
+concrete problems. Optional `--sections` includes nonempty part views.
+`--reader HTML`, `--playwright PATH` and `--edge PATH` select local resources.
+Reader changes warrant broader regression checks of affected features. See the
+[reader contract](../skills/diana-reading-transfer/references/reading-contract.md)
+for maintenance and compatibility.
+
+## Delivery
+
+Deliver one `paper.reading.json` per paper for the shared offline reader. Keep
+`reading-evidence.json`, reviews, hashes, audits and rendered evidence separately.
+The reader needs no review sidecar. To package an optional preloaded copy from
+the same data, run from `current/` with a new output path.
+
+```text
+python -B pipeline/diana.py export-html --data PAPER.reading.json --output NEW.html
+```

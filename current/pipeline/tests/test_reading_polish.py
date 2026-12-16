@@ -53,6 +53,59 @@ class ReadingPolishTest(unittest.TestCase):
             card = self.card()
             apply_coverage({"C": card}, [declaration(card, hidden, target, "parent_statement")])
 
+    def split(self, card):
+        record = declaration(card, "R1", "R2")
+        record["covered_by"] = [{"id": "front", "sha256": digest(units(card)["front"][0])}]
+        return record
+
+    def test_split_coverage_requires_union_of_preserved_identities_and_hashes(self):
+        card = self.card()
+        left, right = card["details"][0]["rows"]
+        left["terms"] = [{"text": "Gaussian", "ground_id": "G1"},
+                         {"text": "4 mm", "local_ref": {"id": "width"}}]
+        right["terms"] = [deepcopy(left["terms"][1])]
+        card["v2"] = {"rows": [{"terms": [deepcopy(left["terms"][0])], "qual": "rest"}]}
+        with self.assertRaisesRegex(ValueError, "loses definition/local access"):
+            apply_coverage({"C": card}, [declaration(card, "R1", "R2")])
+        record = self.split(card)
+        out = deepcopy(card)
+        apply_coverage({"C": out}, [record])
+        self.assertEqual(out.pop("display_coverage"), [record])
+        self.assertEqual(out, card)
+        card["v2"]["rows"][0]["qual"] = "exercise"
+        with self.assertRaisesRegex(ValueError, "stale coverage hash for front"):
+            apply_coverage({"C": card}, [record])
+        card["v2"]["rows"][0]["terms"] = []
+        with self.assertRaisesRegex(ValueError, "loses definition/local access"):
+            apply_coverage({"C": card}, [self.split(card)])
+
+    def test_legacy_front_digest_only_accepted_for_single_target(self):
+        card = self.card()
+        old = declaration(card, "R1", "front")
+        card["v2"] = {"rows": [{"a": "width", "op": "equals", "b": "4 mm"}]}
+        apply_coverage({"C": deepcopy(card)}, [old])
+        split = self.split(card)
+        split["covered_by"][0]["sha256"] = old["target_sha256"]
+        with self.assertRaisesRegex(ValueError, "stale coverage hash"):
+            apply_coverage({"C": card}, [split])
+
+    def test_split_coverage_rejects_invalid_overlapping_and_disappearing_parts(self):
+        card = self.card()
+        front = self.split(card)["covered_by"][0]
+        for parts in (None, [], {}, [front, front], [{"id": "R2", "sha256": "duplicate"}],
+                      [{"id": "R1", "sha256": "hidden"}], [{"id": "front"}],
+                      [{"id": "other", "sha256": "unknown"}], [dict(front, extra=1)]):
+            with self.subTest(parts=parts), self.assertRaises(ValueError):
+                apply_coverage({"C": card}, [dict(self.split(card), covered_by=parts)])
+        with self.assertRaisesRegex(ValueError, "requires same_fact"):
+            apply_coverage({"C": card}, [dict(self.split(card), kind="parent_statement")])
+        card["details"].append({"id": "extra", "rows": [{"id": "partial", "expression": "4 mm"}]})
+        record = self.split(card)
+        record["covered_by"].append({"id": "partial", "sha256": digest(units(card)["partial"][0])})
+        for hidden in ("extra", "partial"):
+            with self.assertRaisesRegex(ValueError, "overlaps or targets hidden"):
+                apply_coverage({"C": card}, [record, declaration(card, hidden, "front")])
+
     def test_surviving_statement_keeps_definition_access(self):
         card = self.card()
         card["details"][0]["rows"][0]["terms"] = [{"text": "Gaussian", "ground_id": "G1"}]

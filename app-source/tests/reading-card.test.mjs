@@ -16,7 +16,10 @@ const {ReactFlowProvider} = require('@xyflow/react');
 
 const {outputFiles: [component]} = await build({
   absWorkingDir: readerDirectory,
-  entryPoints: ['src/ReadingCard.jsx'],
+  stdin: {
+    contents: "export {default} from './src/ReadingCard.jsx'; export {panelsForTargets} from './src/DetailConnections.jsx';",
+    resolveDir: readerDirectory,
+  },
   bundle: true,
   loader: { '.css': 'empty' },
   write: false,
@@ -33,7 +36,7 @@ const {outputFiles: [component]} = await build({
     },
   }],
 });
-const {default: ReadingCard} = await import(
+const {default: ReadingCard, panelsForTargets} = await import(
   `data:text/javascript;base64,${Buffer.from(component.contents).toString('base64')}`
 );
 
@@ -58,6 +61,18 @@ function detailsButton(markup) {
   return markup.match(/<button\b([^>]*)>Details<\/button>/)?.[1];
 }
 
+test('a link between children does not restore a shared paragraph heading',()=>{
+ const group={id:'root',semantic_refs:[['P','G']],label:'Whole paragraph',
+  semantic_group:{id:'G',label:'Whole paragraph'},children:[{id:'specific',label:'Earlier evidence',
+  connections:[{source:'a',target:'b',relation:'supports'}],
+  rows:[{id:'a',expression:'First'},{id:'b',expression:'Second'}]}]};
+ const here={...card,details:[group]},other={...here,id:'other'};
+ const model={cards:new Map([[here.id,here],[other.id,other]]),grounds:new Map()};
+ const markup=renderCard({model,card:here,panels:{details:true}});
+ assert.match(markup,/Earlier evidence/);
+ assert.doesNotMatch(markup,/Whole paragraph/);
+});
+
 function strictCard(rows,type='interpretation',overrides={}){
  const model={raw:{statement_grammar:2},cards:new Map(),grounds:new Map([['g',{name:'Height'}]])};
  return renderCard({model,card:{...card,details:[],v2:{type,rows,terms:[{text:'Height',ground_id:'g'}]},...overrides.card},panels:overrides.panels});
@@ -70,6 +85,48 @@ test('strict arrows keep the question on the verb, and preserve an unknown opera
  assert.match(visible,/Height —predict\?→ B/);
  assert.match(visible,/A —reflect→ \?/);
  assert.match(html,/data-ground-id="g"/);
+});
+
+test('a scope in the card header is not printed again under a row',()=>{
+ const v2={type:'finding',condition:'Grown in shade',rows:[{a:'Height',op:'gt',b:'10 cm',qual:'Grown in shade'}]};
+ const html=strictCard([], 'finding', {card:{v2}});
+ assert.equal(html.split('Grown in shade').length,2);
+});
+
+test('a shared subject appears once, with both predicates and the negation intact',()=>{
+ const rows=[{a:'Height',op:'predicts',b:'A'},{a:'Height',op:'predicts',b:'B',negated:true}];
+ const html=strictCard(rows,'finding');
+ assert.equal((html.match(/data-ground-id="g"/g)||[]).length,1);
+ assert.equal((html.match(/class="relation-arrow"/g)||[]).length,2);
+ assert.match(html,/relation-negation/);
+ const distinct=strictCard([rows[0],{...rows[1],terms:[]}],'finding');
+ assert.doesNotMatch(distinct,/shared-subject/);
+});
+
+test('retained frame hides the assertion, keeps subordinate evidence and leaves raw data unchanged',()=>{
+ const ref=['P1','F1'],expression='Already summarized';
+ const item={id:'r',expression,semantic_expression:{},semantic_refs:[ref],
+   reading_groups:[{id:'numbers',label:'Measurement',rows:[{id:'v',expression:'Duration 20 s'}]}]};
+ const source={...card,retained_front_refs:[ref],details:[{id:'detail',label:expression,rows:[item]}]};
+ const html=renderCard({card:source,panels:{details:true,'detail/r/numbers':true}});
+ assert.doesNotMatch(html,/Already summarized/);
+ assert.match(html,/Duration 20 s/);
+ assert.equal(source.details[0].rows[0].expression,expression);
+ const bare={...source,details:[{...source.details[0],rows:[{...item,reading_groups:[]}]}]};
+ assert.equal(detailsButton(renderCard({card:bare})),undefined);
+});
+
+test('a copied paragraph heading is absent on split projections while local details survive',()=>{
+ const label='Multiple topics';
+ const detail={id:'first',label,semantic_refs:[['P1','G1']],semantic_group:{id:'G1',label},
+  children:[{id:'one',label:'Only this result',rows:[{id:'row',expression:'Only this result'}]}]};
+ const a={...card,details:[detail]},b={...card,id:'other',details:[{...detail,id:'second'}]};
+ const model={grounds:new Map(),cards:new Map([[a.id,a],[b.id,b]])};
+ const html=renderCard({card:a,model,panels:{details:true}});
+ assert.doesNotMatch(html,/Multiple topics/);
+ assert.match(html,/Only this result/);
+ const standalone=renderCard({card:a,model:{...model,cards:new Map([[a.id,a]])},panels:{details:true}});
+ assert.match(standalone,/Multiple topics/);
 });
 
 test('strict grouped expressions separate negation, qualifications and significance',()=>{
@@ -180,6 +237,17 @@ test('sequences are numbered lists, independent siblings unnumbered, and alterna
  assert.doesNotMatch(markup,/rank-separator">↓/);
 });
 
+test('a folded endpoint reveals only the direct target path, including nested settings',()=>{
+ const groups=[{id:'root',children:[
+  {id:'evidence',rows:[{id:'test',reading_groups:[{id:'stats',rows:[{id:'value'}]}]}]},
+  {id:'sibling',rows:[{id:'other'}]},
+ ],shared_settings:[{id:'condition',reading_groups:[{id:'timing',rows:[{id:'time'}]}]}]}];
+ assert.deepEqual([...panelsForTargets(groups,new Set(['value']))],['root','root/evidence','root/evidence/test/stats']);
+ assert.deepEqual([...panelsForTargets(groups,new Set(['time']))],['root','root/settings/condition/timing']);
+ assert.deepEqual([...panelsForTargets(groups,new Set(['sibling']))],['root']);
+ assert.deepEqual([...panelsForTargets(groups,new Set(['front','missing']))],[]);
+});
+
 test('detail selection is a separate accessible control and arrows are absent before selection',()=>{
  const withConnection={...card,details:[{id:'group',label:'Protocol',rows:[{id:'a',expression:'Measure signal',terms:[{text:'signal',ground_id:'signal'}]},{id:'b',expression:'Compare groups'}],connections:[{source:'a',target:'b',relation:'precedes'}]}]};
  const markup=renderCard({card:withConnection,panels:{details:true,group:true},model:{grounds:new Map([['signal',{}]])}});
@@ -188,7 +256,8 @@ test('detail selection is a separate accessible control and arrows are absent be
  assert.doesNotMatch(markup,/class="detail-connections"/);
  assert.doesNotMatch(markup,/class="detail-front-anchor"/);
  assert.doesNotMatch(renderCard({panels:{details:true,methods:true}}),/data-detail-select=/);
- assert.match(markup,/>Connections<\/button>/);
+ assert.doesNotMatch(markup,/>Connections<\/button>/);
+ assert.match(markup,/title="Show direct connections"><svg[^>]+aria-hidden="true"/);
  assert.doesNotMatch(markup,/>↔<\/button>/);
  assert.match(markup,/Compare groups<\/span><\/span><button[^>]+data-detail-select="b"/);
 });

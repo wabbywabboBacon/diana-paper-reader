@@ -13,7 +13,9 @@ graph and reading structure compiled from those declarations follow this contrac
 
 ## `paper.links.json`
 
-- `format`: `diana.paper-links`; `version`: `0.3.0`.
+- `format` is `diana.paper-links` and `version` is `0.3.0`. New graphs use
+  `diana_version: 2` and `statement_grammar: 2`. Each scientific link carries
+  a [v2 classification](../../../pipeline/GRAMMAR.md) alongside the fields below.
 - `inputs`: records `{path, sha256}` for the immutable inputs and authored plans.
 - `nodes`: records with unique `id`, readable `label`, `part` (`background`,
   `methods`, `results`, `discussion`), `role`, `performed` boolean, `claim_ids`,
@@ -119,10 +121,11 @@ semantic identity and exact scientific attachment. Grouping must not copy one
 child's producing method onto its siblings. Stage05's card/detail mapping may
 project this reviewed structure but must not invent its scientific relationships.
 
-Run from any directory (all path arguments are explicit):
+The runtime checks the graph using accepted packets. For a direct check from
+the skill directory use explicit paths for the inputs and output.
 
 ```text
-python validate_links.py --graph paper.links.json --semantic paper.semantic.json --packets packets --root workspace --output validation.json
+python -B scripts/validate_links.py --graph paper.links.json --semantic paper.semantic.json --packets packets --root workspace --output validation.json
 ```
 
 Reject duplicate/dangling IDs, unknown claims/frames/source blocks, invalid
@@ -144,7 +147,7 @@ cycles. Detail/containment attachments are separate from scientific dependencies
 An unattached isolated node and disconnected scientific fragments prompt source
 review; they do not require inventing links or merging independent arguments.
 Scientific cycles can be retained when supported. Containment cycles are invalid;
-reading-order constraints are checked separately in Stage05.
+Stage 04 checks reading order independently and Stage 05 checks the projection.
 
 Origin paths operate on canonical nodes. A scoped derivation also prompts review
 when its selected input frames do not overlap any explicit origin-target frames
@@ -221,8 +224,7 @@ not part of this graph and must not alter its coverage.
 
 ## Ranked reading structure
 
-Deliver `paper.structure.json` alongside the scientific graph when using ranked
-navigation. Its format is `diana.reviewed-reading-structure`, version `0.2.0`:
+Deliver `paper.structure.json` alongside every new scientific graph. Its format is `diana.reviewed-reading-structure`, version `0.2.0`:
 
 - `navigation: {version: "1.0.0"}` enables the deterministic reader algorithm.
 - `view_blocks`: `{id,label,purpose,part,order,roots,members,source_refs}`. Each
@@ -258,6 +260,5 @@ navigation. Its format is `diana.reviewed-reading-structure`, version `0.2.0`:
 
 Validate complete membership, existing endpoints, precedence and projected block
 order. Conflicting block order calls for reviewing the block boundary/order; the
-reader must not silently reverse it. This supplement is an authored scientific
-organization input, not a list of cards selected for individual views. The reader validator and `audit-ranked.mjs` validate its
+reader must not silently reverse it. This declaration represents the paper’s organization across all views. The reader validator and `audit-ranked.mjs` validate its
 transfer after export, in addition to the scientific graph validator above.

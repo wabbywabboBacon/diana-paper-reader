@@ -1,4 +1,5 @@
 import {frontText} from './statements.js';
+import {DetailLinkPanel,headingType} from './DetailRelations.jsx';
 import React,{useState,useMemo,useEffect,useRef,useCallback} from 'react';
 import {ConnectionPanel,LinkKey} from './ConnectionPanel.jsx';
 import {displayLinks, endpointPreview, isAnswer, linkStyle, separateAnswers, visibleRoutes} from './scientific-links.js';
@@ -316,12 +317,13 @@ export function Preview({item,focus,model,showGround,showSource}){
  if(item.type==='equation')return <EquationStory story={model.equationStories?.get(item.story_id)} stepId={item.step_id} showGround={showGround} showSource={showSource}/>;
  if(item.type==='ground'){const g=item.ground;if(!g)return <p>Definition unavailable.</p>;return <><h2>{g.name}</h2><GroundDefinition ground={g}/>{g.definition_refs?.map((r,i)=><button key={i} onClick={()=>showGround(r.ground_id)}>{r.text}</button>)}</>}
  const c=item.card,ref=item.ref;
+ if(ref?.detailLinks?.length)return <DetailLinkPanel refData={ref} focus={focus}/>;
  if(ref?.statementTargets?.length)return <>
    {ref.statementTargets.length>1&&<h2>{ref.label}</h2>}
    {ref.statementTargets.map(({target,refs})=>{
      const card=model.cards.get(target);
      return card&&<section key={target}>
-       <small className="statement-kind">{card.v2?.type||card.role}</small>
+       <small className="statement-kind">{headingType(card)}</small>
        <h3>{endpointPreview(card,refs)}</h3>
        <button onClick={()=>focus(target)}>Focus here</button>
      </section>;

@@ -68,7 +68,7 @@ Each required `--input NAME=PATH` is supplied separately:
 | 03a-ground | `local` | Existing Ground declarations | `paper.ground.json`, numeric bindings, numeric Grounded + local spans, audit |
 | 03b | `source`, `claims`, `local`, `ground` | [Semantic draft](AUTHORING.md) | `paper.semantic.json`, exact packets, per-block outputs and review views |
 | 04 | `source`, `claims`, `semantic` | [Links/structure draft](AUTHORING.md) | `paper.links.json`, `paper.structure.json`, validation |
-| 05 | `source`, `claims`, `local`, `ground`, `semantic`, `links`, `structure` | [Reading declaration](READING.md) | `paper.reading.json`, `reader.html`, transfer evidence and audits |
+| 05 | `source`, `claims`, `local`, `ground`, `semantic`, `links`, `structure` | [Reading declaration](READING.md) | `paper.reading.json` for the [shared reader](../skills/diana-reading-transfer/assets/reader.html), separate transfer evidence and audits |
 
 Use accepted artifacts from this run. The runtime verifies
 their hashes and upstream review state; a file's existence is insufficient.
@@ -115,8 +115,10 @@ Additional stage gates:
   [hash-bound placement/overview review](../skills/diana-reading-transfer/references/structure-review.md).
   Pass it with `accept 05 ... --structure-review STRUCTURE_REVIEW.json`.
   Compilation runs schema, ranked-scope and pending structure audits; acceptance
-  reruns the structure audit against the reviewed sidecar. Use the Stage 05
-  skill's representative rendered checks with Playwright and installed Edge.
+  reruns the structure audit against the reviewed sidecar. Use the [shared
+  capture script](READING.md#review-scope) with Playwright and installed Edge.
+  Normally inspect Overview and one complex Focus with Details open. Retain
+  all-scope scripted checks. Keep scientific review focused on changes and flags.
 
 Use `accepted_with_unresolved` for permitted, explicitly reviewed source gaps.
 Unresolved compiler errors and pending scientific review cannot become accepted
@@ -227,9 +229,10 @@ source-grounded scientific review.
 
 Determinism means the same bound inputs, decisions, options and runtime produce
 the same artifacts in the same run. Native audit metadata retains run paths and
-the fixed run timestamp, so independent runs need not be byte-identical. Stage 05
-uses the bundled reader's verified preload hook and fails clearly if its template
-changes. Existing standalone stage tools remain available. Installing a lone
+the fixed run timestamp, so independent runs need not be byte-identical.
+For a self-contained copy use [export-html](READING.md#delivery) after compilation.
+Only this optional export uses the reader's verified preload hook.
+Existing standalone stage tools remain available. Installing a lone
 skill folder does not install this companion runtime.
 
 The existing detail renderer represents directed internal connections. A same-card

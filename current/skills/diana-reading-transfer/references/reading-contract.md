@@ -1,17 +1,24 @@
 # Reader contract v0.1
 
-Retain [placement/overview review](structure-review.md) and a separate
-review sidecar. The reading JSON format and existing renderer remain compatible.
-Source claims are not a one-to-one card inventory; preserve provenance when
-combining them into main cards, child cards and structured details.
+Use this reference for exported fields, reader maintenance and compatibility.
+For paper authoring use the [reading declaration](../../../pipeline/READING.md)
+and [placement review](structure-review.md). Keep the review sidecar and
+transfer evidence separate from the one reading JSON. Only a requested
+standalone copy needs preloading.
+
+## Exported fields
 
 This app consumes `diana.reading-map` version `0.1.0`. It does not infer scientific
 relationships. Skill05 exports one JSON with these fields:
 
+- Current maps carry `diana_version: 2` and `statement_grammar: 2`, the approved
+  `verbs`, and [v2 statements and link types](../../../pipeline/GRAMMAR.md).
+  Legacy maps remain readable. Keep historical inputs unchanged.
 - `paper`: `{id, title, subtitle}`.
 - `cards`: array of `{id, title, semantic_front, natural, part, role, children, arrangement,
   claim_ids, source_refs, semantic_refs, details, ground_ids, local_refs, issues}`.
-  `semantic_front` is required compact notation; `natural` is the generated reverse.
+  `semantic_front` is generated compact notation or an organizational heading.
+  `natural` gives the reviewed reverse.
   Optional `semantic_expression` and `badge` reuse the existing reader shapes.
   `front_terms` supplies literal text selectors with `ground_ids`, `local_refs`
   and exact `semantic_refs` (legacy singular `ground_id`/`local_ref` remain reader
@@ -26,7 +33,10 @@ relationships. Skill05 exports one JSON with these fields:
   with target a known card ID or null if unresolved; never a Ground ID. Optional
   `meaning` preserves the particular local instance, and `target_scope` marks a
   broader related procedure so it is not mistaken for an exact identity alias.
-  `natural` is a short generated/reviewed reading statement, not a source quote.
+  `detail_semantic_refs` and original `details` survive display projection.
+  `retained_front_refs`, `display_coverage`, `detail_headings` and `detail_plan`
+  carry presentation decisions where applicable. A plan replaces the display
+  of the card's groups. It cannot coexist with heading or coverage overrides.
 - `links`: array of `{id,source,target,kind,relation,direction,claim_ids,source_refs,
   ...evidence}`; source/target are exact card IDs. Preserve evidence fields.
 - `view_blocks`: optional array of `{id,label,purpose?,part,order?,roots,members,introduction?}` authored logical
@@ -67,7 +77,8 @@ relationships. Skill05 exports one JSON with these fields:
 - `grounds`: array `{ground_id,name,definition,definition_refs}` from corrected03A.
 - `claims`: original claim index `{id,original,section,block_id,card_ids}`.
 - `issues`: full Stage04 issue records. Cards contain affected issue IDs only.
-- `provenance`: source hashes and explicit reading-only Ground migration record.
+- `provenance` includes source hashes, exact projection and binding evidence
+  and reviewed shared scopes. Preserve any historical Ground migration record.
 - `run_scope`, when present, is the runtime's declared full/methods/results/claim
   selection, preserved with its hash and selected-claim inventory. All claims in
   selected paragraphs remain represented, including neighbors outside the target
@@ -76,7 +87,9 @@ relationships. Skill05 exports one JSON with these fields:
   reviewed outputs; full-paper rules remain unchanged. Selection commands are
   in the [shared workflow](../../../pipeline/WORKFLOW.md).
 
-Rendering and review requirements are in [the stage skill](../SKILL.md).
+## Evidence and display projection
+
+The [stage skill](../SKILL.md) defines the scientific acceptance checks.
 Definition and local-reference links belong on the bound words, using
 paper-appropriate wording rather than requiring the canonical Ground name.
 Independent legacy `Objects` groups are display inventories: move matching
@@ -89,8 +102,8 @@ local restatements. Only explicit `local_note` adds a paper-specific explanation
 Useful experiment/task/dataset/analysis references may navigate to their reviewed
 method/card; generic local meanings do not create standalone popups.
 State each fact once: details add information absent from the front or enclosing
-heading. Use reviewed same-fact or parent-coverage declarations under the stage skill
-and shared reading guide; equal numbers alone are not duplicates. Do not merge
+heading. Use exact inherited retention or reviewed same-fact or parent-coverage
+declarations. Equal numbers alone cannot establish a duplicate. Do not merge
 different conditions. Semantic wording changes require reviewed export content,
 not guessed aliases in the renderer. `detail_semantic_refs` retains the exact
 local-semantic references when an authored export consolidates repeated details.
@@ -99,8 +112,8 @@ with their action and must not be promoted into an action sequence. Meaning bund
 connections only for the same direction, while retaining every exact underlying
 endpoint and opposite direction separately.
 
-The renderer treats the loaded graph as immutable. Authored scientific corrections
-come from a separately reviewed Stage04 artifact with a before/after ledger.
+The renderer treats the loaded graph as immutable. Make scientific corrections
+at the owning stage in a preserved revision with the affected evidence.
 
 Stage05 owns fluent actor/action wording and block introductions. Stage04 remains
 the authority for ownership, blocks and scientific connections. The shared reading
@@ -109,8 +122,10 @@ checks evidence IDs, records hashes and rebinds changed literal terms.
 `reading_context_evidence` on changed cards records supporting card/source IDs.
 These presentation fields must not change ranks, members, sources or graph edges.
 
-Ranked map scopes: overview; section roots with inline/focused expansion; Focus
-on the selected card or collapsed family's represented exact endpoints. Follow
+## Reader maintenance · navigation and layout
+
+Keep Overview, part structure and Focus. Part views start at collapsed roots.
+Focus uses the selected card or collapsed family's represented exact endpoints. Follow
 the full upstream chain and one actual edge downward, according to reviewed
 precedence and fixed Background/Methods/Results/Discussion order. Same-part peers
 remain excluded despite distinct source-order positions. Stop a branch at rank
@@ -118,7 +133,10 @@ reversal; exact scientific return links remain available and visible when both
 endpoints are represented. Never traverse a synthetic collapsed link as if its
 child endpoints were identical. Opening children keeps the existing outside
 context fixed; focusing a child recalculates its own context. Focus does not
-automatically open children. Older files without `navigation` retain the legacy
+automatically open children. In v2 Focus, fold upstream branches to the nearest
+useful parent. Expand the relevant children first and offer remaining siblings
+on demand. Keep shared paths unique and the focus anchored. Older files
+without `navigation` retain the legacy
 family/immediate-neighbor algorithm.
 Store exact edges
 under projected connections. Preserve direction and separate containment styling.
@@ -142,7 +160,10 @@ internal and off-scope connections are distinct review outcomes.
 
 The app exports/imports reading JSON and saves UI state separately by paper/data
 identity. Five or fewer distinct cards in a containment family expand inline;
-larger families open dedicated scope. Dedicated scopes are not paginated or capped.
+larger families open a dedicated branch with immediate children and expandable
+descendants. Dedicated scopes are not paginated or capped. Save theme settings
+independently of the paper. Back restores faces and expansion as well as positions.
+Dragging changes position only.
 
 Blocks reserve their own bounds, with nested family bounds inside them. Focus
 holds the selected card at the same screen position; Back restores the prior
@@ -155,6 +176,7 @@ draggable. Tidy explicitly recalculates the current scope and Undo restores its
 previous positions. Initial scope layout fits its bounds; expansion does not
 automatically zoom out. Large maps use pan/zoom or a focused branch.
 
+Keep lines wordless by default and any visible label to at most three words.
 Boundary bundles retain exact members and direction. Selecting a connection
 reveals hidden exact endpoints, highlights them, and shows their internal routes
 and evidence. Closing the reference panel removes temporary endpoint reveals.
@@ -185,7 +207,10 @@ not absorbed as an ordinary argument reference. Original endpoints stay attached
 the app calculates from the same rank model. There are no per-Focus card lists or
 hand-authored pixel coordinates.
 
-Transfer reviewed local groups and cross-frame relations into the reading export. Group ownership, child order, arrangement and exact semantic refs
+## Reader maintenance · detail interactions and equations
+
+Transfer reviewed local groups and cross-frame relations into the reading export.
+Group ownership, child order, arrangement and exact semantic refs
 remain upstream of geometry. `detail_attachment_review` records reviewed removed
 duplicate display refs and retained owners; the original mapping remains intact.
 `provenance.detail_binding_audit` reports export phrase bindings and unresolved
@@ -196,14 +221,21 @@ No standalone Ground inventory or canonical-name fallback is permitted. Literal
 collection terms retain all Ground and local IDs through their meaningful phrase.
 
 A detail group may carry `connections:[{id,source,target,relation,semantic_refs,
-claim_ids}]`. Endpoints are exact rendered frame-group IDs, owned by the smallest
+claim_ids}]`. Endpoints are original frame-group IDs, owned by the smallest
 existing group containing both. Show short traceable connectors between their
 content, not a second list repeating full source/target statements. Connections
 can join nested or nonadjacent child groups; they never change the child order.
 Sequence styling follows the visible projection: one visible step has no sequence
 number or “In order” badge; preserve its meaningful heading and full source
-sequence. A right-side Connections control appears only where additional links
-exist, separately from expansion and sequence indicators.
+sequence. Keep attached nouns with the operation. Independent siblings remain
+unnumbered. Use a margin link icon for additional direct relationships, accessible
+by keyboard and touch. Show relation, direction and the target path on selection.
+Route internal connectors clear of text and bullets. Clear selection on an
+outside click. Preview other cards in the sidebar without losing position. When a
+reviewed group already displays support through nesting, retain the exact links
+in the data and omit those duplicate controls. See the [detail reading
+contract](../../../pipeline/READING.md#detail-reading) for purpose headings,
+semantic rows, split coverage and optional parallel evidence.
 
 Equation stories may carry reviewed `display_math` on each step; the exact schema
 and source/expression hashes are in the [reading declaration](../../../pipeline/READING.md#equation-stories).

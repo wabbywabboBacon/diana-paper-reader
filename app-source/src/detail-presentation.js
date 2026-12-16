@@ -23,11 +23,32 @@ function bind(target,source){
 const compact=s=>String(s||'').replace(/\s/g,'').toLowerCase();
 const objectGroup=g=>g.label==='Objects'&&(!g.arrangement||g.arrangement==='independent')&&!g.equation_refs?.length;
 const payload=r=>r.qualifier||r.badge||r.reading_groups?.length||r.equation_refs?.length;
+// A split declaration imported from JSON must still offer every referenced
+// meaning on the surviving pieces. Do not count a covered descendant as visible.
+function splitKeepsReferences(record,units,aliases){
+ const ids=(item,set,visible)=>{
+   if(visible&&item!==units.get('front')&&aliases.has(item.id))return;
+   const terms=item.v2?.terms??item.terms??item.front_terms??[];
+   for(const t of terms){
+     for(const id of t.ground_ids||[])set.add('g:'+id);
+     if(t.ground_id)set.add('g:'+t.ground_id);
+     for(const ref of t.local_refs||[])set.add('l:'+ref.id);
+     if(t.local_ref)set.add('l:'+t.local_ref.id);
+   }
+   for(const children of [item.v2?.rows,item.rows,item.shared_settings,item.reading_groups,item.children]){
+     for(const child of children||[])if(typeof child==='object'&&child)ids(child,set,visible);
+   }
+ };
+ const before=new Set(),after=new Set();
+ ids(units.get(record.hidden_id),before,false);
+ for(const target of [record.target_id,...record.covered_by.map(p=>p.id)])ids(units.get(target),after,true);
+ return [...before].every(id=>after.has(id));
+}
 export function prepareCardDetails(card,grounds){
  const copy=structuredClone(card),front={expression:copy.semantic_front||'',terms:copy.front_terms||[]};
  // Coverage is local to this card. The caller keeps the authoritative raw card.
  // Do not infer scientific redundancy from matching words or numbers.
- const projection=indexDetailConnections(copy.details,copy.display_coverage);
+ const projection=indexDetailConnections(copy.details,copy.display_coverage,copy);
  // Explicit reviewed coverage can hide an equation's original occurrence. Keep
  // access on that same surviving statement, without changing the raw records.
  const units=new Map([['front',copy]]);
@@ -37,12 +58,18 @@ export function prepareCardDetails(card,grounds){
   for(const c of g.children||[])indexUnits(c);
  }
  for(const g of copy.details||[])indexUnits(g);
+ if(!projection.coverage_error&&copy.display_coverage?.some(c=>c.covered_by&&!splitKeepsReferences(c,units,projection.aliases))){
+  projection.aliases.clear();
+  projection.coverage_error='Split coverage loses definition/local access; all details retained';
+ }
  for(const [hidden,target] of projection.aliases){
   const refs=units.get(hidden)?.equation_refs,owner=units.get(target);
   if(refs?.length&&owner)owner.equation_refs=[...new Map([...(owner.equation_refs||[]),...refs].map(ref=>[JSON.stringify([ref.story_id,ref.step_id]),ref])).values()];
  }
  copy.detail_projection=projection;
+ if(projection.coverage_error)return copy;
  const hidden=new Set(projection.aliases.keys()),retained=new Set(projection.aliases.values());
+ for(const record of copy.display_coverage||[])for(const part of record.covered_by||[])retained.add(part.id);
  function coveredGroup(g){
   if(hidden.has(g.id))return [];
   for(const key of ['rows','shared_settings'])g[key]=(g[key]||[]).filter(r=>!hidden.has(r.id)).map(r=>({...r,reading_groups:(r.reading_groups||[]).flatMap(coveredGroup)}));
@@ -110,7 +137,7 @@ export function prepareCardDetails(card,grounds){
 }
 
 // Index raw units, including rows/settings, before any display projection.
-export function indexDetailConnections(groups=[],coverage=[]){
+export function indexDetailConnections(groups=[],coverage=[],card){
  const parents=new Map(),labels=new Map([['front','Card statement']]),aliases=new Map(),connections=[];
  let duplicate=false;
  function add(id,parent,label){if(parents.has(id)||id==='front'){duplicate=true;return;}parents.set(id,parent);labels.set(id,label);}
@@ -121,7 +148,23 @@ export function indexDetailConnections(groups=[],coverage=[]){
  const ancestorOf=(ancestor,id)=>{const seen=new Set();for(let p=parents.get(id);p&&!seen.has(p);p=parents.get(p)){seen.add(p);if(p===ancestor)return true;}return false;};
  // Direct JSON imports need to fail open (show all facts) if structurally malformed
  // declarations bypass the compiler. No hidden chains, overlap or missing IDs.
- const valid=!duplicate&&Array.isArray(coverage)&&declared.size===coverage.length&&coverage.every(c=>c&&parents.has(c.hidden_id)&&(c.target_id==='front'||parents.has(c.target_id))&&c.hidden_id!==c.target_id&&!declared.has(c.target_id)&&!ancestorOf(c.hidden_id,c.target_id)&&![...declared.keys()].some(id=>id!==c.hidden_id&&ancestorOf(id,c.hidden_id))&&['same_fact','parent_statement'].includes(c.kind)&&(c.kind!=='parent_statement'||c.target_id==='front'||ancestorOf(c.target_id,c.hidden_id)));
+ const insideHidden=id=>[...declared.keys()].some(hidden=>ancestorOf(hidden,id));
+ const survives=id=>id==='front'||(parents.has(id)&&!declared.has(id)&&!insideHidden(id));
+ const hash=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+ const valid=!duplicate&&Array.isArray(coverage)&&declared.size===coverage.length&&coverage.every(c=>{
+   if(!c||!parents.has(c.hidden_id)||insideHidden(c.hidden_id)||!survives(c.target_id))return false;
+   if(c.card_id!==undefined&&card?.id!==undefined&&c.card_id!==card.id)return false;
+   if(c.kind==='parent_statement')return !('covered_by' in c)&&(c.target_id==='front'||ancestorOf(c.target_id,c.hidden_id));
+   if(c.kind!=='same_fact')return false;
+   if(!('covered_by' in c))return true;
+   // The compiler verifies content digests. Imports must at least preserve
+   // the reviewed shape and every contributing endpoint on this card.
+   const parts=c.covered_by;
+   return Array.isArray(parts)&&parts.length>0&&hash(c.hidden_sha256)&&hash(c.target_sha256)&&
+     typeof c.basis==='string'&&!!c.basis.trim()&&typeof c.card_id==='string'&&
+     parts.every(p=>p&&Object.keys(p).length===2&&typeof p.id==='string'&&survives(p.id)&&hash(p.sha256))&&
+     new Set([c.target_id,...parts.map(p=>p.id)]).size===parts.length+1;
+ });
  if(!valid)return {parents,labels,aliases,connections,coverage_error:'Invalid display coverage; all details retained'};
  for(const id of parents.keys()){
   let ancestor=id;
