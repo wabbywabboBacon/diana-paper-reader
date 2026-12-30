@@ -15,6 +15,7 @@ const {ReactFlowProvider} = require('@xyflow/react');
 
 const {outputFiles: [component]} = await build({
   absWorkingDir: readerDirectory,
+  nodePaths: [resolve(dependencyDirectory, 'node_modules')],
   entryPoints: ['src/App.jsx'],
   bundle: true,
   loader: { '.css': 'empty' },
@@ -25,7 +26,7 @@ const {outputFiles: [component]} = await build({
   plugins: [{
     name: 'shared-react-test-context',
     setup(builder) {
-      builder.onResolve({filter: /^(react(\/jsx-runtime)?|@xyflow\/react)$/}, ({path}) => ({
+      builder.onResolve({filter: /^(react(\/jsx-runtime)?|react-dom|@xyflow\/react)$/}, ({path}) => ({
         path: pathToFileURL(require.resolve(path)).href,
         external: true,
       }));

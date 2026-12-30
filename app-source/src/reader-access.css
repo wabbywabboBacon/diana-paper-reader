@@ -1,0 +1,8 @@
+.card .branch-question{padding:11px 16px;border-bottom:1px solid var(--rule);color:var(--ink);background:var(--wash);font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.app .card button.term.repeated-term:not(:hover):not(:focus-visible){color:inherit;text-decoration:none}
+.app .card .card-width-handle{position:absolute;right:-4px;bottom:9px;width:12px;height:28px;cursor:ew-resize;touch-action:none;border:0;background:transparent;padding:0;opacity:0}
+.app .card:hover .card-width-handle,.app .card .card-width-handle:focus-visible{opacity:1}
+.card-width-handle::before{content:"";display:block;margin:auto;border-left:2px solid var(--accent);border-right:2px solid var(--accent);height:16px;width:2px}
+.card-heading .term{cursor:pointer}
+.app .card .term{overflow-wrap:anywhere}
+.app .card .card-heading .statement-condition{min-width:0}

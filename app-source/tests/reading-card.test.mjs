@@ -16,6 +16,7 @@ const {ReactFlowProvider} = require('@xyflow/react');
 
 const {outputFiles: [component]} = await build({
   absWorkingDir: readerDirectory,
+  nodePaths: [resolve(dependencyDirectory, 'node_modules')],
   stdin: {
     contents: "export {default} from './src/ReadingCard.jsx'; export {panelsForTargets} from './src/DetailConnections.jsx';",
     resolveDir: readerDirectory,

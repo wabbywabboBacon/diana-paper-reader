@@ -20,7 +20,10 @@ batches and manifest to retain source coverage. For 03A, use `agent/index.json`
 to find exact source/claim packets or scoped local entries. Edit the combined
 local `decisions.json` with all prepared block IDs and reviewed atom IDs. Assign
 each qualified local entry a reviewed Ground disposition. Keep source and forest
-hashes bound to the local artifact.
+hashes bound to the local artifact. During Ground group review capture the
+[single-paper Ground Tree](../skills/diana-paper-ground/references/ground-tree.md)
+decisions. After base acceptance, compile and validate the companion before 03B.
+Use the accepted paper Ground IDs for every downstream stage.
 
 ## Stage 03B
 

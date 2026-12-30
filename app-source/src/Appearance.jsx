@@ -16,7 +16,8 @@ function downloadTheme(theme) {
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-export default function Appearance({onMetricsChange}) {
+export default function Appearance({onMetricsChange,cardWidth=330,onWidthChange}) {
+  const [width,setWidth]=useState(cardWidth);
   const [theme, setTheme] = useState(readTheme);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -49,7 +50,8 @@ export default function Appearance({onMetricsChange}) {
   const apply = () => {
     setTemporary(!saveTheme(theme));
     // Only committed typography changes should rearrange the user's map.
-    if(metrics(theme)!==metrics(before.current)) onMetricsChange?.();
+    if(width!==cardWidth)onWidthChange?.(width);
+    else if(metrics(theme)!==metrics(before.current)) onMetricsChange?.();
     setOpen(false);
   };
   const cancel = () => {setTheme(before.current); setOpen(false);};
@@ -61,7 +63,7 @@ export default function Appearance({onMetricsChange}) {
 
   return <>
     <button className="appearance-trigger" aria-haspopup="dialog" onClick={()=>{
-      before.current=theme;setMessage('');setOpen(true);
+      before.current=theme;setWidth(cardWidth);setMessage('');setOpen(true);
     }}><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
       <circle cx="10" cy="10" r="7.5"/><path fill="currentColor" stroke="none" d="M10 2.5a7.5 7.5 0 0 0 0 15Z"/>
     </svg>Appearance</button>
@@ -84,6 +86,10 @@ export default function Appearance({onMetricsChange}) {
               <option value="serif">Georgia</option><option value="sans">Sans serif</option><option value="book">Palatino</option>
             </select></label>
             {slider('Text size','textSize','px')}{slider('Spacing','spacing','%')}
+            {onWidthChange&&<label className="appearance-slider">Card width
+              <input aria-label="Card width" type="range" min="280" max="640" step="10" value={width}
+                onChange={e=>setWidth(e.target.valueAsNumber)}/><output>{width}px</output>
+            </label>}
           </div>
           <details><summary>Card shape</summary>
             {slider('Corners','radius','px')}{slider('Shadow','shadow','%')}</details>

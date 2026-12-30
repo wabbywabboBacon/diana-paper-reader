@@ -23,8 +23,8 @@ MODIFIERS = {
     "ARGM-CND": "Conditions",
 }
 MOUNT = re.compile(
-    r'(getElementById\("root"\)\)\.render\(\(0,\w+\.jsx\)\(\w+,'
-    r'\{children:\(0,\w+\.jsx\)\(\w+,)\{\}(\)\}\)\);)'
+    r'(getElementById\("root"\)\)\.render\(\(0,[\w$]+\.jsx\)\([\w$]+,'
+    r'\{children:\(0,[\w$]+\.jsx\)\([\w$]+,)\{\}(\)\}\)\);)'
 )
 
 
@@ -969,6 +969,12 @@ class _Transfer:
                                            "semantic_refs": self.node_refs[other], "claim_ids": original["claim_ids"],
                                            "source_refs": original["source_refs"]})
             card["projection_members"] = contributors
+            cues = [self.nodes[n]["motivation"] for n in contributors if "motivation" in self.nodes[n]]
+            if cues:
+                _require(all(cue == cues[0] for cue in cues),
+                         f"{node_id}: distinct scientific questions need separate branch entrances")
+                _members(cues[0]["source_refs"], self.sources, f"{node_id} motivation")
+                card["motivation"] = deepcopy(cues[0])
             cards[node_id] = card
         return cards, endpoints, placement_evidence
 
@@ -1105,6 +1111,11 @@ class _Transfer:
             _members(supporting, cards, f"{bid} introduction support")
             refs = _unique(ref for cid in supporting for ref in cards[cid]["source_refs"])
             _require(refs, f"{bid}: introduction needs unchanged source evidence")
+            for cid in _unique(self.node_to_card[node] for node in block["members"]):
+                cue = cards[cid].get("motivation")
+                if cue and cue["question"].strip().casefold() in spec["text"].casefold():
+                    cards[cid].pop("motivation")
+                    refs = _unique([*refs, *cue["source_refs"]])
             blocks.append({
                 **deepcopy(block), "roots": _unique(self.node_to_card[node] for node in block["roots"]),
                 "members": _unique(self.node_to_card[node] for node in block["members"]),
@@ -1257,6 +1268,15 @@ class _Transfer:
                 "detail_binding_audit": {"component_fallbacks": self.binding_components}},
         }
         reading.update(rank_fields)
+        if "ground_aliases" in self.draft:
+            aliases = self.draft["ground_aliases"]
+            _require(isinstance(aliases, dict), "ground_aliases must map Ground IDs to lists of names")
+            _members(aliases, self.grounds, "ground_aliases")
+            for gid, names in aliases.items():
+                _require(isinstance(names, list) and names and
+                         all(isinstance(name, str) and name.strip() for name in names),
+                         f"{gid}: supply reviewed Ground aliases")
+            reading["ground_aliases"] = deepcopy(aliases)
         if self.run_scope:
             _require(set(self.run_scope.get("selected_claim_ids", [])) == set(self.forest),
                      "Run scope differs from the exact selected claim inventory")

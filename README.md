@@ -53,6 +53,9 @@ works; it isn't a test of extraction accuracy.
 
 ## Try it
 
+[Open the cake study in your browser](https://wabbywabbobacon.github.io/diana-paper-reader/). Choose **Ground Tree**, search for **Gluten** and switch to **Prerequisites**. You can trace unfamiliar terms back to simpler ideas, then return to the same card. Older maps without a tree still open.
+
+
 1. Extract the [latest release](https://github.com/wabbywabboBacon/diana-paper-reader/releases/latest) ZIP and open `reader/cake.html` for the fictional study.
 2. Click **Show children** in Results. Select the line from the height finding to see which part of the conclusion it supports.
 3. Open **Appearance** to try a different theme. The [theme files](reader/themes/README.md) are editable and portable.

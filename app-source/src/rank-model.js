@@ -110,7 +110,25 @@ export function rankedFocus(model,focusId) {
   if(!model.cards.has(focusId))throw new Error('Select a card to focus');
   const family=new Set(),collect=id=>{if(family.has(id))return;family.add(id);model.cards.get(id).children.forEach(collect)};collect(focusId);
   const links=model.raw.links.filter(l=>l.kind!=='containment'&&l.v2?.role!=='answer'),selected=new Set([focusId]),visited=new Set(),queue=[...family];
-  while(queue.length){const current=queue.shift();if(visited.has(current))continue;visited.add(current);for(const link of links){let other;if(link.source===current)other=link.target;else if(link.target===current)other=link.source;else continue;if(family.has(other))continue;const c=model.ranks.compare(other,current);if(c<0){selected.add(other);if(!visited.has(other))queue.push(other)}else if(c>0&&family.has(current))selected.add(other)}}
+  while(queue.length){
+    const current=queue.shift();
+    if(visited.has(current))continue;
+    visited.add(current);
+    for(const link of links){
+      const other=link.source===current?link.target:link.target===current?link.source:null;
+      if(!other||family.has(other))continue;
+      const type=link.v2?.type;
+      // Traverse earlier Process endpoints. An explanatory neighbor has its
+      // own Focus and cannot import its methods into this one.
+      const process=type==='Process'||(!type&&model.raw.diana_version!==2);
+      if(!process&&(!family.has(current)||!['Supports','Challenges','Motivates','Explains'].includes(type)))continue;
+      const c=model.ranks.compare(other,current);
+      if(c<0){
+        selected.add(other);
+        if(process&&!visited.has(other))queue.push(other);
+      }else if(c>0&&family.has(current))selected.add(other);
+    }
+  }
   return [...selected].sort((a,b)=>model.ranks.sorted.indexOf(a)-model.ranks.sorted.indexOf(b));
 }
 

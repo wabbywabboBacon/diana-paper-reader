@@ -14,6 +14,12 @@ ranks, statements, equations, references and links.
 
 ## Decide once for the paper
 
+Reuse the 04 branch motivation once. Let a sufficient introduction carry it,
+or keep it visible above the branch entrance with Details closed. Review
+scientific terms in headings, conditions, both faces and detail rows during
+ordinary wording review. Bind ambiguous occurrences locally and supply
+[confirmed aliases](../../pipeline/READING.md#single-paper-ground-access) once.
+
 Use the [placement rules](references/structure-review.md) to give every claim a
 home as a main card, child or detail. Keep distinct supporting steps and findings
 independently inspectable. Select Overview representatives that explain the question,
@@ -57,6 +63,7 @@ For an unchanged reader, [inspect Overview and one complex Focus with Details
 open](../../pipeline/READING.md#review-scope). Include a representative equation
 when available. Recheck concrete problems. Keep all three viewing modes available.
 
-Deliver one `paper.reading.json` for the shared offline reader. A preloaded
+Attach the validated 03A tree to a [delivery copy](../../pipeline/READING.md#single-paper-ground-access)
+when available. Deliver one `paper.reading.json` for the shared offline reader. A preloaded
 standalone HTML is optional. Keep hashes, validation, review evidence and
 unresolved items separately. Script success alone cannot establish acceptance.

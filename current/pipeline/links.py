@@ -133,6 +133,14 @@ def _nodes(draft, provenance):
         node.setdefault("semantic_refs", [])
         frames = provenance.refs(node["semantic_refs"], f"node {nid} semantic_refs")
         provenance.expand(node, nid, frames)
+        if "motivation" in node:
+            cue = node["motivation"]
+            _require(isinstance(cue, dict) and _text(cue.get("question"))
+                     and cue["question"].strip().endswith("?"),
+                     f"{nid}: branch motivation needs a question")
+            refs = _ids(cue.get("source_refs"), f"{nid}: motivation source_refs")
+            _require(refs and set(refs) <= provenance.sources.keys(),
+                     f"{nid}: supply the paper passage motivating this branch")
         _require(not node["claim_ids"] or frames, f"node {nid}: claim-bearing node requires semantic refs")
         children = _ids(node.setdefault("children", []), f"node {nid} children")
         _endpoints(children, nodes, f"node {nid} children")

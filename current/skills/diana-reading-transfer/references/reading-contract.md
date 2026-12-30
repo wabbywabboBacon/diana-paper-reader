@@ -126,7 +126,10 @@ These presentation fields must not change ranks, members, sources or graph edges
 
 Keep Overview, part structure and Focus. Part views start at collapsed roots.
 Focus uses the selected card or collapsed family's represented exact endpoints. Follow
-the full upstream chain and one actual edge downward, according to reviewed
+upstream Process chains recursively. Include eligible direct Supports,
+Challenges, Explains and Motivates neighbors of the focused family one step
+away. Preserve one actual edge downward. Legacy ranked maps without typed
+links retain the original traversal. Filter according to reviewed
 precedence and fixed Background/Methods/Results/Discussion order. Same-part peers
 remain excluded despite distinct source-order positions. Stop a branch at rank
 reversal; exact scientific return links remain available and visible when both
@@ -185,14 +188,17 @@ back to precise card endpoints.
 
 Ranked layout uses reviewed precedence to order blocks downward. Within each
 block, units with no local prerequisite start at level zero; each dependent unit
-gets one plus the maximum level of its prerequisites. Each level occupies one
+gets one plus the maximum level of its prerequisites. Outside expanded families, each level occupies one
 centered row with no fixed column cap. Horizontal peer order uses deterministic,
 bounded swaps to shorten within-block connections. Equal-length arrangements
 prefer fewer crossings, then source order. This only changes x positions; row
 membership, precedence, parent ownership and source coordinates remain unchanged.
 Explicit sequence families retain their recorded sibling order as local precedence;
 new complete-ranked exports require reviewed prerequisite paths covering it.
-Family anchors remain headings above their children, not invented prerequisites.
+In v2 expanded families the anchor sits at the left. Successive dependency
+levels advance to the right and parallel children share a column. Expanded
+families stack in their block. Outside these families the top-down rule applies.
+An anchor introduces its family without adding a scientific prerequisite.
 Nested measured rectangles reserve space. Scientific return links do not assign
 levels. A projected precedence cycle is an error requiring declaration review,
 not a license to reverse order. Singleton blocks retain labels and fitted bounds.

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build} from 'esbuild';
+import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
 
-const require=createRequire(import.meta.url);
-const result=await build({entryPoints:[new URL('../src/EquationStory.jsx',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')],bundle:true,write:false,jsx:'automatic',format:'esm',platform:'node',plugins:[{
+const require=createRequire(process.env.DIANA_BUILD_DEPS ? resolve(process.env.DIANA_BUILD_DEPS,'package.json') : import.meta.url);
+const {build}=require('esbuild');
+const {createElement}=require('react');
+const {renderToStaticMarkup}=require('react-dom/server');
+const result=await build({nodePaths:process.env.DIANA_BUILD_DEPS ? [resolve(process.env.DIANA_BUILD_DEPS,'node_modules')] : [],entryPoints:[new URL('../src/EquationStory.jsx',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')],bundle:true,write:false,jsx:'automatic',format:'esm',platform:'node',plugins:[{
  name:'shared-react',setup(builder){builder.onResolve({filter:/^react(\/jsx-runtime)?$/},({path})=>({path:pathToFileURL(require.resolve(path)).href,external:true}));}
 }]});
 const {default:EquationStory,EquationButtons}=await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].contents).toString('base64')}`);

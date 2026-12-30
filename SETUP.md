@@ -43,6 +43,37 @@ the next Codex turn.
 Install optional tools in an isolated environment. Their own licences apply;
 they are not relicensed under Diana's MIT licence.
 
+### Prepare the Ground model once
+
+Reading a saved map needs only a browser. For new papers, use a Python
+environment with NumPy, PyTorch and Sentence Transformers. Cache a compatible
+model before the first run. Both embedding steps run offline.
+
+Save a UTF-8 `model-setup.json` outside the package. This example uses
+the tested MiniLM revision. Replace the cache path with the absolute path
+of your Hugging Face Hub cache containing that revision.
+
+```json
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "cache_folder": "/absolute/path/to/huggingface/hub",
+  "device": "cpu"
+}
+```
+
+From `current/`, use the accepted local meanings as `LOCAL_JSON`, the
+setup file as `SETUP_JSON`, and a fresh directory as `EMBEDDING`.
+
+```text
+python -B skills/diana-paper-ground/scripts/ground.py embed --local-json LOCAL_JSON --model-setup SETUP_JSON --out-dir EMBEDDING
+```
+
+After Ground review and acceptance, pass `EMBEDDING/metadata.json` to
+[Ground Tree compilation](current/skills/diana-paper-ground/references/ground-tree.md#build-and-verify).
+Keep the work directory for offline validation. The embedding metadata
+contains a local cache path, so keep it private when sharing a reading map.
+
 ## Reader checks and development
 
 ```text

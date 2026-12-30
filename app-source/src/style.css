@@ -12,3 +12,4 @@
 .card.focused-card{outline:3px solid #397a94;outline-offset:5px}.focus-label{margin-left:12px;color:#24647d;font-weight:700;letter-spacing:.08em}
 
 .block-introduction{max-width:720px;margin:0 18px;color:#4a6d7c;font-size:13px;line-height:20px;overflow-wrap:anywhere;pointer-events:auto}
+.reading-block .block-heading{max-width:756px;box-sizing:border-box}

@@ -1330,6 +1330,504 @@
     }
   ],
   "format": "diana.reading-map",
+  "ground_tree": {
+    "reading": {
+      "entries": {
+        "G_crumb": {
+          "example": "Two cupcakes can have the same crust and very different interiors, one airy and the other compact.",
+          "example_kind": "illustration",
+          "explanation": "Cut through a cupcake and look at the soft interior. Its texture depends in part on the air pockets inside.",
+          "identity_sha256": "8f8cdb3ae9ffa7464e20da843116de9b72cae881cab5f84b08cdf321dff9f01c",
+          "why": "Height tells you how far the cake rose. Crumb describes how the inside turned out."
+        },
+        "G_gluten": {
+          "example": "Imagine stretching a small piece of dough. A web of proteins helps it hold together as it stretches.",
+          "example_kind": "illustration",
+          "explanation": "When water reaches wheat flour, some of its proteins can join into a stretchy web as you mix.",
+          "identity_sha256": "22d6a32a09343d938889c6c79028dfc117a1a9797888584d2c899f5c4b4a2691",
+          "why": "This web could help explain a texture difference. The cake study never measured how much of it formed."
+        },
+        "duration": {
+          "example": "Two minutes of mixing is 120 seconds.",
+          "example_kind": "illustration",
+          "explanation": "Start the clock when mixing begins after adding flour.",
+          "identity_sha256": "75c0b452e0bb8c58bca1faf5327f59f0bff37d8fd6c6506dc3c03d8df5ab5e1d",
+          "why": "Timing makes the two treatments easy to compare."
+        },
+        "mix": {
+          "example": "Keep mixing one batch for 20 seconds and another for 120 seconds.",
+          "example_kind": "illustration",
+          "explanation": "Stir the ingredients together after adding flour.",
+          "identity_sha256": "bd3e080b3c4b2b7ee86b3cce91050b543a3fb79560c2feca56f3fc02eae40b91",
+          "why": "This lets the study vary the time that wet flour is worked."
+        },
+        "network": {
+          "example": "Imagine lots of threads tied together at scattered points.",
+          "example_kind": "illustration",
+          "explanation": "Many protein molecules can connect at different points to form a web.",
+          "identity_sha256": "5ed0893fe3c1ae4f40fdb7a4a4b6c53d46088cbde7bd3287a2f799fe2c1c2053",
+          "why": "A connected web helps explain how dough holds together."
+        },
+        "protein": {
+          "example": "Wheat flour contains several kinds of protein.",
+          "example_kind": "illustration",
+          "explanation": "A protein is made of small units called amino acids joined in a chain.",
+          "identity_sha256": "f840d44708e1ccb37e9b22aeac9f55461886655528e679ded591876f2f11f2f5",
+          "why": "Their interactions help explain the properties of dough."
+        },
+        "rating": {
+          "example": "An airy batch might receive a 2.",
+          "example_kind": "illustration",
+          "explanation": "Compare the crumb with the ends of the scale and choose a score for each condition.",
+          "identity_sha256": "535323a418051a73181694191150be42dbb4d7b37319e73a02ebb695e56c5b1c",
+          "why": "This records a texture judgment in a consistent form."
+        },
+        "score": {
+          "example": "A score of 4 ranks above 2. It does not mean twice as dense.",
+          "example_kind": "illustration",
+          "explanation": "Larger numbers indicate a denser interior on this five-point scale.",
+          "identity_sha256": "c6998b86ad737f1b4db6ffec079e481e7943870ff15266dfafbd2cedd2e2321d",
+          "why": "The score lets you order the two interiors by density."
+        },
+        "texture": {
+          "example": "A sponge cake feels different from a dense brownie.",
+          "example_kind": "illustration",
+          "explanation": "Texture describes how a food feels or looks because of its structure.",
+          "identity_sha256": "72a1eb83335b43ed3c4492b99ddd2db75ffb66f46a05676d650c072926821fc5",
+          "why": "It captures differences that height alone can miss."
+        }
+      },
+      "format": "diana.ground-tree/v1",
+      "tree_sha256": "6996c5cfa6ce03fdb4bb965fc0586ec16bf0436e1a7dde09d6395461b4d4566c"
+    },
+    "tree": {
+      "axes": {
+        "learning_roots": [
+          "protein",
+          "texture"
+        ],
+        "prerequisites": {
+          "G_crumb": [
+            "texture"
+          ],
+          "G_gluten": [
+            "network"
+          ],
+          "duration": [],
+          "mix": [],
+          "network": [
+            "protein"
+          ],
+          "protein": [],
+          "rating": [
+            "score"
+          ],
+          "score": [
+            "G_crumb"
+          ],
+          "texture": []
+        },
+        "ranks": {
+          "G_crumb": 2,
+          "G_gluten": 3,
+          "duration": 1,
+          "mix": 1,
+          "network": 2,
+          "protein": 1,
+          "rating": 4,
+          "score": 3,
+          "texture": 1
+        },
+        "related_only": [
+          "duration",
+          "mix",
+          "rating",
+          "score"
+        ],
+        "required": [
+          "protein",
+          "texture",
+          "G_crumb",
+          "network",
+          "G_gluten"
+        ],
+        "reverse": {
+          "G_crumb": {
+            "prerequisite": [
+              "score"
+            ],
+            "related": []
+          },
+          "G_gluten": {
+            "prerequisite": [],
+            "related": []
+          },
+          "duration": {
+            "prerequisite": [],
+            "related": [
+              "G_gluten"
+            ]
+          },
+          "mix": {
+            "prerequisite": [],
+            "related": [
+              "G_gluten"
+            ]
+          },
+          "network": {
+            "prerequisite": [
+              "G_gluten"
+            ],
+            "related": []
+          },
+          "protein": {
+            "prerequisite": [
+              "network"
+            ],
+            "related": []
+          },
+          "rating": {
+            "prerequisite": [],
+            "related": [
+              "G_crumb"
+            ]
+          },
+          "score": {
+            "prerequisite": [
+              "rating"
+            ],
+            "related": []
+          },
+          "texture": {
+            "prerequisite": [
+              "G_crumb"
+            ],
+            "related": []
+          }
+        },
+        "similarity": {
+          "cosine_weight": 0.75,
+          "features": "character_trigrams",
+          "linkage": "average",
+          "neighborhood": "directed_idf_jaccard",
+          "neighborhood_weight": 0.25,
+          "related_weight": 0.5,
+          "vector_source": "lexical_tf_idf"
+        },
+        "topics": {
+          "Mixing and structure": {
+            "children": [
+              {
+                "children": [
+                  "duration",
+                  "mix"
+                ],
+                "distance": 0.63229
+              },
+              {
+                "children": [
+                  "protein",
+                  {
+                    "children": [
+                      "G_gluten",
+                      "network"
+                    ],
+                    "distance": 0.81116
+                  }
+                ],
+                "distance": 0.91446
+              }
+            ],
+            "distance": 0.95981
+          },
+          "Reading the crumb": {
+            "children": [
+              {
+                "children": [
+                  "rating",
+                  "score"
+                ],
+                "distance": 0.62417
+              },
+              {
+                "children": [
+                  "G_crumb",
+                  "texture"
+                ],
+                "distance": 0.84825
+              }
+            ],
+            "distance": 0.89671
+          }
+        }
+      },
+      "binding_sha256": "a7af4cee4039cc238fde618ce64e840c19a34b7db9fc41d4c8b83544804e6c9a",
+      "edges": [
+        {
+          "basis": "paper",
+          "reason": "The authors assign a score to each mixing condition.",
+          "scope": "local",
+          "source": "G_crumb",
+          "target": "rating",
+          "type": "related"
+        },
+        {
+          "basis": "background",
+          "reason": "Crumb here describes the texture inside the cake.",
+          "scope": "general",
+          "source": "G_crumb",
+          "target": "texture",
+          "type": "prerequisite"
+        },
+        {
+          "basis": "paper",
+          "reason": "The authors varied mixing time to investigate texture.",
+          "scope": "local",
+          "source": "G_gluten",
+          "target": "duration",
+          "type": "related"
+        },
+        {
+          "basis": "paper",
+          "reason": "Mixing hydrated flour can help a gluten network develop.",
+          "scope": "local",
+          "source": "G_gluten",
+          "target": "mix",
+          "type": "related"
+        },
+        {
+          "basis": "background",
+          "reason": "Gluten in the recipe is described as a network of proteins.",
+          "scope": "general",
+          "source": "G_gluten",
+          "target": "network",
+          "type": "prerequisite"
+        },
+        {
+          "basis": "background",
+          "reason": "The links in this web are between proteins.",
+          "scope": "general",
+          "source": "network",
+          "target": "protein",
+          "type": "prerequisite"
+        },
+        {
+          "basis": "background",
+          "reason": "The procedure assigns a score using the study scale.",
+          "scope": "general",
+          "source": "rating",
+          "target": "score",
+          "type": "prerequisite"
+        },
+        {
+          "basis": "background",
+          "reason": "The score describes the cupcake interior.",
+          "scope": "general",
+          "source": "score",
+          "target": "G_crumb",
+          "type": "prerequisite"
+        }
+      ],
+      "encoder": {
+        "model": "lexical_tf_idf"
+      },
+      "format": "diana.ground-tree/v1",
+      "nodes": {
+        "G_crumb": {
+          "aliases": [],
+          "columns": {
+            "Concept": [
+              {
+                "target": "texture"
+              }
+            ],
+            "Method": [
+              {
+                "target": "rating"
+              }
+            ],
+            "Quantity": [
+              {
+                "reason": "The density score measures this property.",
+                "target": "score",
+                "via": "incoming"
+              }
+            ]
+          },
+          "definition_roles": {
+            "texture": "class"
+          },
+          "definition_sha256": "2ac304f1a5a63f3e5510c89f23b5eb0b361af019d37339dde187731972813e22",
+          "id": "G_crumb",
+          "name": "Crumb",
+          "original": true,
+          "provenance": {
+            "evidence_blocks": [
+              "measure"
+            ]
+          },
+          "record_sha256": "2a1d4b6c9c4925ce7a2378de77cf8013b6df3830e33c01a90db9df9bcc921e8d",
+          "tag": "Concept",
+          "topic": "Reading the crumb"
+        },
+        "G_gluten": {
+          "aliases": [],
+          "columns": {
+            "Concept": [
+              {
+                "target": "network"
+              }
+            ],
+            "Method": [
+              {
+                "target": "mix"
+              }
+            ],
+            "Quantity": [
+              {
+                "target": "duration"
+              }
+            ]
+          },
+          "definition_roles": {
+            "network": "class"
+          },
+          "definition_sha256": "bff354296e6e92390169d3b78003c74b9f969322210d68a829be36ca724a72f8",
+          "id": "G_gluten",
+          "name": "Gluten",
+          "original": true,
+          "provenance": {
+            "evidence_blocks": [
+              "expectation"
+            ]
+          },
+          "record_sha256": "7db16be9f7d98c68cd9c1078a6964f15b2cc41b054ba3d2f7df8772bf7ea600f",
+          "tag": "Concept",
+          "topic": "Mixing and structure"
+        },
+        "duration": {
+          "aliases": [],
+          "basis": "Fictional treatment definition.",
+          "columns": {
+            "Concept": [],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "Elapsed time spent mixing after flour addition.",
+          "id": "duration",
+          "name": "Mixing time",
+          "original": false,
+          "tag": "Quantity",
+          "topic": "Mixing and structure"
+        },
+        "mix": {
+          "aliases": [],
+          "basis": "Fictional study procedure.",
+          "columns": {
+            "Concept": [],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "Combining the wet and dry ingredients by stirring.",
+          "id": "mix",
+          "name": "Batter mixing",
+          "original": false,
+          "tag": "Method",
+          "topic": "Mixing and structure"
+        },
+        "network": {
+          "aliases": [],
+          "basis": "Background for the proposed mechanism.",
+          "columns": {
+            "Concept": [
+              {
+                "target": "protein"
+              }
+            ],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "A connected structure formed by interacting proteins.",
+          "definition_roles": {
+            "protein": "feature"
+          },
+          "id": "network",
+          "name": "Protein network",
+          "original": false,
+          "tag": "Concept",
+          "topic": "Mixing and structure"
+        },
+        "protein": {
+          "aliases": [],
+          "basis": "Background for protein networks.",
+          "columns": {
+            "Concept": [],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "A molecule made of one or more chains of amino acids.",
+          "id": "protein",
+          "name": "Protein",
+          "original": false,
+          "tag": "Concept",
+          "topic": "Mixing and structure"
+        },
+        "rating": {
+          "aliases": [],
+          "basis": "Fictional study scale.",
+          "columns": {
+            "Concept": [],
+            "Method": [],
+            "Quantity": [
+              {
+                "target": "score"
+              }
+            ]
+          },
+          "definition": "Assigning a crumb density score to a mixing condition.",
+          "id": "rating",
+          "name": "Crumb rating",
+          "original": false,
+          "tag": "Method",
+          "topic": "Reading the crumb"
+        },
+        "score": {
+          "aliases": [],
+          "basis": "Fictional study scale.",
+          "columns": {
+            "Concept": [
+              {
+                "target": "G_crumb"
+              }
+            ],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "A rating of the crumb from 1 (airy) to 5 (dense).",
+          "id": "score",
+          "name": "Crumb density score",
+          "original": false,
+          "tag": "Quantity",
+          "topic": "Reading the crumb"
+        },
+        "texture": {
+          "aliases": [],
+          "basis": "Background for crumb assessment.",
+          "columns": {
+            "Concept": [],
+            "Method": [],
+            "Quantity": []
+          },
+          "definition": "A physical quality of food arising from its structure.",
+          "id": "texture",
+          "name": "Texture",
+          "original": false,
+          "tag": "Concept",
+          "topic": "Reading the crumb"
+        }
+      }
+    }
+  },
   "grounds": [
     {
       "definition": "A protein network that can form when wheat flour is hydrated and mixed.",
@@ -2115,6 +2613,10 @@
   "provenance": {
     "extraction_benchmark": false,
     "fictional_data": true,
+    "input_sha256": {
+      "ground": "80d89fa0631d116e5090c395bbb93fcc7c89c9533856394efbb933609203ccb7",
+      "source": "e0fa30611aa8aba445e83fe09807a9de05a61ee422024638238412509103aafe"
+    },
     "kind": "hand_authored_fictional_demonstration",
     "note": "Original invented source and demonstration map; no accepted extraction pipeline or real experiment is claimed.",
     "source_sha256": "e0fa30611aa8aba445e83fe09807a9de05a61ee422024638238412509103aafe"

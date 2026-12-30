@@ -1,6 +1,6 @@
 ---
 name: diana-paper-ground
-description: Reconcile reviewed Diana local meanings into scientific Ground definitions with exact mention mappings, while retaining paper-specific objects and conditions as local identities.
+description: Reconcile Diana local meanings into scientific definitions and exact mention mappings, then build the single-paper Ground Tree with topics, prerequisites and reading help.
 ---
 
 # Diana paper-wide Ground
@@ -14,11 +14,10 @@ bundle layout with `skills/` beside `pipeline/` and the shared rules.
 Input is a reviewed
 local meaning artifact bound to Stage 01/Stage 02 and the declared run scope. A full
 run reconciles the paper; a focused run reconciles selected local meanings and
-retains its scope label. Source lookup remains available outside that scope. This skill builds
-Ground, not semantic graphs. The complete 03A workflow is local meaning
-detection → group-based Ground build and polish → deterministic compact export. Read
+retains its scope label. Source lookup remains available outside that scope.
+Build definitions, both Ground Tree indexes and reading help in the same 03A run. Read
 [references/ground-contract.md](references/ground-contract.md) for drafts,
-script commands and final fields, then read
+then [references/ground-tree.md](references/ground-tree.md) before group review. Use
 [references/compact-contract.md](references/compact-contract.md) when exporting
 the downstream indexes.
 
@@ -76,9 +75,9 @@ Put characteristics identifying a particular study object in its local meaning.
 Include in Ground only distinctions needed to define the scientific method,
 operation or version. Ground is not a collection of results, incidental properties or copied
 claims. Preserve the source-supported operation needed to identify a quantity and any
-essential explicit formula, including parentheses, in its definition. Structured
-input/operation/output relationships are Stage 03B work; filling every optional
-calculation object is not a 03A completion requirement. Preserve existing supported
+essential explicit formula, including parentheses, in its definition. In the tree,
+record the inputs, action and output that distinguish a calculation. Stage 03B
+still represents each occurrence in its full statement. Preserve existing supported
 calculation data when supplied. Never invent an unreported formula, model family,
 parameter or preprocessing step. 03B receives original wording and resolved
 references together; replacing words must not erase the original text or scope.
@@ -109,6 +108,15 @@ and necessary source context. Reuse the group's accepted definitions and review
 their consistency as a group; do not add an independent polish pass for every
 local noun. A group is a review batch, not a decision to merge its members.
 
+During this review apply the same selection test to the broader class and
+distinguishing features of the shortest sufficient definition. Reuse confirmed
+exact references and record qualifying direct meanings in `definition_roles`.
+Stop at each linked meaning. Preserve the full operation separately, including
+intermediates. Capture the Tag, topic, related entries, conditions and sources
+with each definition. Resolve targets once the inventory is stable.
+Every paper Ground needs a meaningful Concept, Quantity and Method
+connection. Supplementary entries need only their defining dependencies. Write
+Explanation, Example and Why in English for both kinds after settling the science.
 
 Review candidate groups against local meanings and original source. Decide whether
 entries share one operational definition, identify different things, or need a
@@ -147,7 +155,7 @@ remaining source ambiguities in the existing audits before acceptance. Worker
 reports and structural validation cannot replace primary semantic review.
 Build and polish groups together; do not add a separate polish pass for each noun.
 
-The final scientific output is JSON only: compact Ground definitions, minimal exact
+The base paper output contains compact Ground definitions, minimal exact
 mention bindings (including local-only resolutions) and atom flags. Definition
 objects contain id, name, definition, exact-word references and optional essential
 calculation data. Keep evidence_blocks, evidence_local_ids, local_ids, explanatory
@@ -168,19 +176,21 @@ read-only handoff indexes for downstream skills. Deliver both compact authoring
 files, expanded outputs, numeric indexes and their matching hash manifest using
 the compact contract. Review remaining source ambiguities explicitly.
 
-## Optional reading explanation
+Accept the base inventory, then run the [tree commands](references/ground-tree.md#build-and-verify)
+before handing off to 03B. This requirement covers full and focused runs.
+Repair every reported gap in this run, check the full selection again and deliver
+the validated companion directory beside the base outputs. Preserve accepted files.
+
+## Reading help
 
 Make the definition itself plain and direct for a reader with basic scientific
 knowledge outside the field. Say what the concept is and what it means; for a
 quantity, explain what its value tells the reader and how it is calculated when
 useful. Do not replace unfamiliar terms with equally unfamiliar synonyms. Keep
 the paper's operational definition precise; distinguish general background from
-the particular implementation used here. After Ground identity and mention bindings are
-settled, a separate keyed reading supplement may add a short explanation or
-example where useful. Clearly mark invented examples as illustrations, not paper
-observations. The supplement never enters embedding, identity selection or
-mention binding. Review it within the accepted group pass; no independent polish
-task for every noun is required. The reading-only `reading_help` is defined in
+the particular implementation used here. Keep reading text out of embeddings,
+identity, links, grouping and ranks. Reuse the tree explanation and illustrative
+example for original IDs if supplying the reader's optional `reading_help` defined in
 the [Ground reading supplement](../../pipeline/READING.md#ground-reading-supplement).
 Formula stories belong to Stage 05's separate Equation help: they explain why a
 calculation is used, what goes in, what happens and what the answer means. They

@@ -1,5 +1,14 @@
 # Public release history
 
+## 30 December 2026 · Diana 0.3.0
+
+Explore the terms in one paper by topic or by prerequisite. Search for a term,
+open its explanation and follow the concepts behind it. The reader keeps the
+paper beside the tree. The fictional cake study includes a small working example.
+
+The reader groups shared connections, keeps cards steadier when resized and
+limits which neighboring branches open in Focus.
+
 ## 17 December 2026 · Diana v2 (0.2.1)
 
 Stage 04 keeps the five decisions and checks Overview readiness. Stage 05

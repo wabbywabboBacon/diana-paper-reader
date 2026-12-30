@@ -78,6 +78,34 @@ can recover source references. A supporting card outside the block creates no
 membership or link. The introduction also appears in partial Focus views. A
 statement of purpose needs evidence and must preserve the status of the claim.
 
+Stage 04 may give a node a source-bound `motivation` question. Stage 05
+inherits it on the projected owner. If the introduction already answers the
+same purpose, use the question there verbatim so the compiler suppresses the
+extra line. Keep distinct directions on distinct branch entrances.
+
+### Single-paper Ground access
+
+Use existing term selectors for context-dependent meanings. Optional
+`ground_aliases` maps a Ground ID to a list of reviewed, paper-wide spellings,
+for example `{"Ghopf":["Hopf models"]}`. Script matching uses whole phrases
+and ignores case. Conflicting names, short symbols and local senses need
+explicit bindings. Check uncovered scientific phrases while reading the
+front and Details. Every repetition stays clickable. Only the first visible
+occurrence in a card needs the ordinary underline.
+
+From the bundle root, after 03A tree validation and 05 acceptance, run
+`python -B -m pipeline.reading_ground ACCEPTED/paper.reading.json OUT/ground-tree DELIVERY/paper.reading.json`.
+Choose a fresh delivery path. This checks source and Ground hashes, sidecar
+bindings, IDs and definitions. It adds the two indexes and English reading
+content to the portable copy. Keep the accepted map and the sidecar unchanged.
+Use the delivery copy for standalone HTML export and rendered checks.
+Earlier maps without a sidecar still open.
+
+Focus follows upstream Process chains at exact endpoints. Eligible direct
+Supports, Challenges, Explains and Motivates neighbors stop after one step.
+Only then does the reader fold context into visible families. Reading order,
+scope filters and recorded return links stay intact.
+
 ### Inherited frames and exceptions
 
 Code carries forward the 03B statements, groups, order, values, settings,

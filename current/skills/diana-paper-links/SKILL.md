@@ -20,6 +20,11 @@ keep all claims in each selected paragraph and the full source for lookup.
    earlier inputs and later uses. Reuse exact local links and groups. Resolve
    branches and apparent isolates before forming larger families and blocks.
    Give each block a question or job. Preserve justified independent branches.
+   When the authors switch to a different scientific question, record one
+   short `motivation` on the first relevant node if its purpose would otherwise
+   be unclear. Use `{"question":"What do the longest connections contribute?",
+   "source_refs":["B225"]}` with the actual passage IDs. Keep this cue separate
+   from the claim. Preserve the existing families, blocks, links and ranks.
 2. **Clean up ownership.** Compare each statement with its parent and siblings.
    Give the same fact one home with all evidence. Distinguish operations,
    conditions, replications and conflicting findings. Separate topic

@@ -62,6 +62,16 @@ def fixture():
 
 
 class CompileLinksTests(unittest.TestCase):
+    def test_branch_question_requires_real_evidence(self):
+        draft, inputs = fixture()
+        cue = {"question": "Which measurements vary?", "source_refs": ["P2"]}
+        draft["nodes"][-1]["motivation"] = cue
+        graph = compile_stage(draft, inputs)["paper.links.json"]
+        self.assertEqual(graph["nodes"][-1]["motivation"], cue)
+        cue["source_refs"] = ["not-a-source"]
+        with self.assertRaisesRegex(ValueError, "passage"):
+            compile_stage(draft, inputs)
+
     def setUp(self):
         self.draft, self.inputs = fixture()
 

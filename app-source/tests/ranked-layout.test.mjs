@@ -5,6 +5,72 @@ import {blockGeometry,blockHeader} from '../src/block-layout.js';
 import {overlappingPairs} from '../src/layout.js';
 import {blocksFor} from '../src/block-model.js';
 const model={ranks:{sorted:['a','b','c'],coordinates:new Map()},raw:{view_blocks:[{id:'one',label:'One',members:['a','b']},{id:'two',label:'Two',members:['c']}]},cards:new Map()};
+
+function peerSections(){
+ const sorted=['question','input','left','right','note','joint','other','finding','interpretation'];
+ const parts=['background',...Array(6).fill('methods'),'results','discussion'];
+ const coordinates=new Map(sorted.map((id,i)=>[id,{part:parts[i]}]));
+ const blocks=sorted.map(id=>({id:'b-'+id,cardIds:[id]}));
+ const nodes=sorted.map(id=>({id,width:330,height:id==='right'?275:150}));
+ const raw={diana_version:2,
+  view_blocks:blocks.map((b,i)=>({id:b.id,order:i,members:b.cardIds,part:parts[i]})),
+  logical_order:[['question','input'],['input','left'],['input','right'],['left','joint'],['right','joint'],['left','other'],['joint','finding']]
+   .map(([source,target])=>({source,target})),
+  links:[{source:'note',target:'left',v2:{type:'Reference',role:'resource'}}]};
+ const m={raw,ranks:{sorted,coordinates}};
+ return {nodes,blocks,m};
+}
+const boxes=(nodes,blocks)=>Object.fromEntries(blockGeometry(blocks,nodes).map(b=>[b.cardIds[0],b]));
+
+test('v2 peer blocks take dependency rows within each part and software occupies the flank',()=>{
+ const {nodes,blocks,m}=peerSections();
+ blocks.find(b=>b.id==='b-left').introduction={text:'Long introduction. '.repeat(8)};
+ const laid=arrangeRankedBlocks(nodes,blocks,m);
+ const b=boxes(laid,blocks);
+ assert(b.question.y+b.question.height<b.input.y);
+ assert(b.input.y+b.input.height<b.left.y);
+ assert.equal(b.left.y,b.right.y);
+ assert.equal(b.joint.y,b.other.y);
+ assert(b.joint.y>Math.max(b.left.y+b.left.height,b.right.y+b.right.height));
+ assert(b.finding.y>b.joint.y+b.joint.height);
+ assert(b.interpretation.y>b.finding.y+b.finding.height);
+ assert(b.note.x>b.input.x+b.input.width&&b.note.y>b.input.y&&b.note.y<b.left.y);
+ assert.deepEqual(overlappingPairs(laid),[]);
+ assert.deepEqual(laid,arrangeRankedBlocks(nodes,blocks,m));
+});
+test('resource detection checks hidden children, mixed links, missing labels and precedence',()=>{
+ for(const kind of ['mixed','unknown','unlinked','ranked']){
+  const {nodes,blocks,m}=peerSections();
+  m.raw.view_blocks.find(b=>b.id==='b-note').members=['note','note-child'];
+  if(kind==='mixed')m.raw.links.push({source:'other',target:'note-child',v2:{type:'Process',role:'input'}});
+  if(kind==='unknown')m.raw.links.push({source:'note',target:'joint'});
+  if(kind==='unlinked')m.raw.links=[];
+  if(kind==='ranked')m.raw.logical_order.push({source:'note',target:'joint'});
+  const b=boxes(arrangeRankedBlocks(nodes,blocks,m),blocks);
+  assert.equal(b.note.y,b.input.y,kind);
+ }
+});
+test('v2 inline expansion and subsequent resizing keep the anchor, peers, and distant manual offsets',()=>{
+ const {nodes,blocks,m}=peerSections();
+ const initial=arrangeRankedBlocks(nodes,blocks,m);
+ const anchor=initial.find(n=>n.id==='left').position;
+ const remote=initial.find(n=>n.id==='interpretation').position;
+ remote.x+=600;remote.y+=1500;
+ const withChild=[...initial,{id:'new',width:310,height:570,position:{x:0,y:0}}];
+ Object.assign(blocks.find(b=>b.id==='b-left'),{kind:'family',anchorId:'left',cardIds:['left','new']});
+ const expanded=repairRankedBlock(withChild,blocks,'left',m);
+ const resized=repairRankedBlock(expanded.map(n=>n.id==='left'?{...n,width:600,height:700}:n),blocks,'left',m);
+ for(const laid of [expanded,resized]){
+  const b=boxes(laid,blocks);
+  assert.deepEqual(laid.find(n=>n.id==='left').position,anchor);
+  assert.deepEqual(laid.find(n=>n.id==='interpretation').position,remote);
+  assert.equal(b.left.y,b.right.y);
+  assert.equal(b.joint.y,b.other.y);
+  assert(b.left.x+b.left.width<b.right.x||b.right.x+b.right.width<b.left.x);
+  assert(b.left.y+b.left.height<b.joint.y);
+  assert.deepEqual(overlappingPairs(laid),[]);
+ }
+});
 test('forks share a row, joins wait for every prerequisite, and five peers do not wrap',()=>{
  const ids=['a','b','c','d','e','f','g','h'];
  const m={ranks:{sorted:ids,coordinates:new Map()},raw:{logical_order:[...['b','c','d','e','f'].map(target=>({source:'a',target})),{source:'b',target:'g'},{source:'g',target:'h'},{source:'f',target:'h'}]}};

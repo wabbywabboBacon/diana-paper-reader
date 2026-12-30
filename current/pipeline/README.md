@@ -23,9 +23,9 @@ current/
 ```
 
 Use Python 3.10+ and the existing Node installation. Source capture retains its
-existing PDF dependencies; optional Ground embedding retains its existing setup.
-The new runtime uses the Python standard library and bundled reader scripts. It
-does not call a model, choose scientific connections or add a search service.
+existing PDF dependencies. The base runtime uses the Python standard library
+and bundled reader scripts. The Ground Tree compiler reuses the pinned local
+Ground embedding setup for topic similarity. Validation uses cached vectors.
 Pass `--skills-root PATH` before the command to use another complete skill set.
 Copy the two shared rule files with the bundle; they participate in review hashes.
 Do not load the changelog, full code, or every stage contract for a normal run.
@@ -65,10 +65,15 @@ Each required `--input NAME=PATH` is supplied separately:
 | 01 | `pdf` for capture | Existing source/repair/review files | Finalized source bundle, `paper.source.json` |
 | 02 | `source` | Existing compact claim draft | `paper.claims.json` |
 | 03a-local | `source`, `claims` | Combined array of block drafts | `local.meanings.json`, compact array and audit |
-| 03a-ground | `local` | Existing Ground declarations | `paper.ground.json`, numeric bindings, numeric Grounded + local spans, audit |
+| 03a-ground | `local` | Ground declarations plus [tree decisions](../skills/diana-paper-ground/references/ground-tree.md) | `paper.ground.json`, numeric bindings, numeric Grounded + local spans, audit and separate `ground-tree/` |
 | 03b | `source`, `claims`, `local`, `ground` | [Semantic draft](AUTHORING.md) | `paper.semantic.json`, exact packets, per-block outputs and review views |
 | 04 | `source`, `claims`, `semantic` | [Links/structure draft](AUTHORING.md) | `paper.links.json`, `paper.structure.json`, validation |
 | 05 | `source`, `claims`, `local`, `ground`, `semantic`, `links`, `structure` | [Reading declaration](READING.md) | `paper.reading.json` for the [shared reader](../skills/diana-reading-transfer/assets/reader.html), separate transfer evidence and audits |
+
+For full and focused runs, `accept 03a-ground` freezes the paper inventory.
+Finish 03A with `ground_tree.py` before 03B. It verifies the accepted chain,
+builds both indexes outside the revision and checks the companion by replay.
+The base runtime tracks the paper artifacts alone.
 
 Use accepted artifacts from this run. The runtime verifies
 their hashes and upstream review state; a file's existence is insufficient.

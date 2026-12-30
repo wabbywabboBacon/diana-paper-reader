@@ -2,7 +2,7 @@
 // new aliases or referents from a similar-looking phrase.
 export const sameWording=(a,b)=>String(a||'').trim().replace(/\s+/g,' ').toLowerCase()===String(b||'').trim().replace(/\s+/g,' ').toLowerCase();
 const localKey=r=>r.id||JSON.stringify([r.target,r.label,r.meaning]);
-export function expressionParts(row,grounds){
+export function expressionParts(row,grounds,index=[]){
   const text=typeof row.expression==='string'?row.expression:'';
   const candidates=[],statementRefs=new Map(),declaredGrounds=new Set(),declaredLocals=new Set();
   // A scientific connection belongs to the statement, not to the meanings of
@@ -24,10 +24,16 @@ export function expressionParts(row,grounds){
   for(const ref of localRefs)if(!declaredLocals.has(localKey(ref)))candidates.push({text:ref.label,local_ref:ref});
   // Prefer a precise authored phrase. Overlap never manufactures a collection.
   candidates.sort((a,b)=>Number(!!b.explicit)-Number(!!a.explicit)||(a.text?.length||0)-(b.text?.length||0));
+  // Paper-wide exact names and reviewed aliases only fill uncovered spans.
+  // Explicit local meanings, selectors and component bindings win.
+  const lower=text.toLowerCase();
+  for(const term of index)if(lower.includes(term.text)&&
+    !(row.terms||[]).some(t=>(t.visibility==='internal'||t.binding_role==='components')&&t.text?.toLowerCase()===term.text))
+    candidates.push(term);
   const spans=[];
   for(const c of candidates){
     if(!c.text)continue;
-    const hay=c.explicit?text:text.toLowerCase(),needle=c.explicit?c.text:c.text.toLowerCase();
+    const hay=c.explicit?text:lower,needle=c.explicit?c.text:c.text.toLowerCase();
     let from=0,index;
     while((index=hay.indexOf(needle,from))>=0){
       const end=index+needle.length;from=end;

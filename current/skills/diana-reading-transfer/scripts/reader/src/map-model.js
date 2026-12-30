@@ -1,4 +1,5 @@
 import {validateStatements} from './statements.js';
+import {prepareGroundAccess} from './ground-access.js';
 import {compileRanks, focusFamilyPlan} from './rank-model.js';
 import {prepareEquationStories} from './equation-stories.js';
 const PARTS = ['background', 'methods', 'results', 'discussion'];
@@ -93,6 +94,7 @@ export function prepareData(raw) {
   const pairedReferenceIds=new Set(raw.links.filter(m=>m.direction==='directed'&&isFrameReference(m)&&raw.links.some(e=>e.direction==='directed'&&!isFrameReference(e)&&e.source===m.target&&e.target===m.source)).map(m=>m.id));
   const equationStories = prepareEquationStories(raw, sources, grounds);
   const model = {raw,cards,grounds,sources,parents,pairedReferenceIds,equationStories};
+  model.termIndex=prepareGroundAccess(raw,grounds);
   if (raw.navigation || raw.rank_review !== undefined || raw.rank_accounting !== undefined) model.ranks = compileRanks(model);
   return model;
 }

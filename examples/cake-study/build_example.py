@@ -20,6 +20,81 @@ from current.pipeline.reading_equations import compile_equations
 from current.pipeline.grammar import validate_map
 
 
+def add_ground_tree(reading):
+    """A hand-authored, offline example using the same graph compiler as a paper."""
+    from current.pipeline import ground_tree as gt
+    grounds = reading["grounds"]
+    originals = {g["ground_id"]: dict(name=g["name"], definition=g["definition"],
+                 record_sha256=digest(g), provenance={"evidence_blocks": g["source_refs"]}) for g in grounds}
+    binding = dict(revision="cake-demo", scope={"mode": "full", "excluded_block_ids": []},
+                   ground_sha256=digest(grounds), source_sha256=reading["provenance"]["source_sha256"])
+    draft = gt.starter(binding, originals)
+    rows = draft["entries"]
+
+    def entry(topic, tag, explanation, example, why, links=(), **extra):
+        return dict(topic=topic, tag=tag, links=list(links), reading=dict(
+            explanation=explanation, example=example, why=why), **extra)
+
+    def needs(target, reason):
+        return [target, "prerequisite", "general", "background", reason]
+
+    def related(target, reason):
+        return [target, "related", "local", "paper", reason]
+
+    dough, texture = "Mixing and structure", "Reading the crumb"
+    rows["G_gluten"] = entry(dough, "Concept",
+        "When water reaches wheat flour, some of its proteins can join into a stretchy web as you mix.",
+        "Imagine stretching a small piece of dough. A web of proteins helps it hold together as it stretches.",
+        "This web could help explain a texture difference. The cake study never measured how much of it formed.",
+        [needs("network", "Gluten in the recipe is described as a network of proteins."),
+         related("duration", "The authors varied mixing time to investigate texture."),
+         related("mix", "Mixing hydrated flour can help a gluten network develop.")],
+        definition_roles={"network": "class"})
+    rows["G_crumb"] = entry(texture, "Concept",
+        "Cut through a cupcake and look at the soft interior. Its texture depends in part on the air pockets inside.",
+        "Two cupcakes can have the same crust and very different interiors, one airy and the other compact.",
+        "Height tells you how far the cake rose. Crumb describes how the inside turned out.",
+        [needs("texture", "Crumb here describes the texture inside the cake."),
+         related("rating", "The authors assign a score to each mixing condition.")],
+        definition_roles={"texture": "class"})
+    rows["network"] = entry(dough, "Concept",
+        "Many protein molecules can connect at different points to form a web.",
+        "Imagine lots of threads tied together at scattered points.",
+        "A connected web helps explain how dough holds together.",
+        [needs("protein", "The links in this web are between proteins.")],
+        name="Protein network", definition="A connected structure formed by interacting proteins.",
+        basis="Background for the proposed mechanism.", definition_roles={"protein": "feature"})
+    rows["protein"] = entry(dough, "Concept", "A protein is made of small units called amino acids joined in a chain.",
+        "Wheat flour contains several kinds of protein.", "Their interactions help explain the properties of dough.",
+        name="Protein", definition="A molecule made of one or more chains of amino acids.", basis="Background for protein networks.")
+    rows["mix"] = entry(dough, "Method", "Stir the ingredients together after adding flour.",
+        "Keep mixing one batch for 20 seconds and another for 120 seconds.",
+        "This lets the study vary the time that wet flour is worked.",
+        name="Batter mixing", definition="Combining the wet and dry ingredients by stirring.", basis="Fictional study procedure.")
+    rows["duration"] = entry(dough, "Quantity", "Start the clock when mixing begins after adding flour.",
+        "Two minutes of mixing is 120 seconds.", "Timing makes the two treatments easy to compare.",
+        name="Mixing time", definition="Elapsed time spent mixing after flour addition.", basis="Fictional treatment definition.")
+    rows["texture"] = entry(texture, "Concept", "Texture describes how a food feels or looks because of its structure.",
+        "A sponge cake feels different from a dense brownie.", "It captures differences that height alone can miss.",
+        name="Texture", definition="A physical quality of food arising from its structure.", basis="Background for crumb assessment.")
+    rows["score"] = entry(texture, "Quantity", "Larger numbers indicate a denser interior on this five-point scale.",
+        "A score of 4 ranks above 2. It does not mean twice as dense.", "The score lets you order the two interiors by density.",
+        [needs("G_crumb", "The score describes the cupcake interior.")],
+        name="Crumb density score", definition="A rating of the crumb from 1 (airy) to 5 (dense).", basis="Fictional study scale.")
+    rows["rating"] = entry(texture, "Method", "Compare the crumb with the ends of the scale and choose a score for each condition.",
+        "An airy batch might receive a 2.", "This records a texture judgment in a consistent form.",
+        [needs("score", "The procedure assigns a score using the study scale.")],
+        name="Crumb rating", definition="Assigning a crumb density score to a mixing condition.", basis="Fictional study scale.")
+    # A single directed edge represents both the dependency and the reverse lookup.
+    rows["G_crumb"]["reuse"] = {"score": "The density score measures this property."}
+    nodes, edges, errors, gaps = gt.resolve(binding, originals, draft)
+    if errors or gaps:
+        raise ValueError((errors, gaps))
+    files = gt.artifacts(binding, draft, nodes, edges)
+    reading["ground_tree"] = {"tree": files[gt.TREE], "reading": files[gt.READING]}
+    reading["provenance"]["input_sha256"] = {"source": binding["source_sha256"], "ground": binding["ground_sha256"]}
+
+
 def apply_grammar(cards, links):
     """Illustrative author decisions, keyed by the same scientific references."""
     fronts = {
@@ -321,6 +396,7 @@ def build():
     apply_grammar(cards, links)
     reading["diana_version"] = 2
     reading.update(statement_grammar=2, verbs={})
+    add_ground_tree(reading)
     validate_map(reading)
     HERE.mkdir(parents=True, exist_ok=True)
     (HERE / "source.md").write_text(source_markdown, encoding="utf-8", newline="\n")

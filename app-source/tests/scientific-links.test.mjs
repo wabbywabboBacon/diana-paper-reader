@@ -67,7 +67,9 @@ test('a real reverse link survives and a lone reference stays visible',()=>{
 test('fold upstream after exact traversal, expand relevant siblings before unrelated siblings',()=>{
  const data=fixture(),model=prepareData(data),view={mode:'focus',focusId:'result'};
  const folded=scopeFor(model,view);
- assert.deepEqual(new Set(folded.ids),new Set(['result','question','methods','reason']));
+ assert.deepEqual(new Set(folded.ids),new Set(['result','methods','reason']));
+ // The question motivates m1 directly, but is two steps beyond this result.
+ assert(scopeFor(model,{mode:'focus',focusId:'m1'}).ids.includes('question'));
  assert.deepEqual(folded.focusPaths.methods,['m1','m2']);
  const projected=folded.edges.find(e=>e.source==='methods'&&e.target==='result');
  assert.deepEqual(projected.members[0].source_semantic_refs,[['m2','F1']]);
@@ -90,7 +92,6 @@ test('answers cannot drive rank traversal, and unrepresented endpoints stay hidd
 });
 test('a hidden prerequisite projected onto its parent must not create a false cycle',()=>{
  const data=fixture();
- // Same structure as the mammal spin model → temperature → transition.
  // Projecting the hidden transition onto the model creates a false return.
  data.logical_order.push({source:'methods',target:'m1',basis:'Setup'},
    {source:'m1',target:'unrelated',basis:'Another use of this parameter'});

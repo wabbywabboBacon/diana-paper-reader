@@ -31,7 +31,10 @@ for(const view of views){
   if(!source||!target||source===target)continue;
   if(blocks.some(b=>b.kind==='family'&&b.cardIds.includes(source)&&b.cardIds.includes(target)&&[source,target].includes(b.anchorId))){headingExceptions++;continue;}
   const a=byId.get(source),b=byId.get(target);
-  assert(a.position.y+a.height<=b.position.y,`Precedence runs sideways/backward in ${JSON.stringify(view)}: ${source} -> ${target}`);checkedPrecedence++;
+  const horizontal=raw.diana_version===2&&blocks.some(block=>
+   block.kind==='family'&&block.cardIds.includes(source)&&block.cardIds.includes(target));
+  const ahead=horizontal?a.position.x+a.width<=b.position.x:a.position.y+a.height<=b.position.y;
+  assert(ahead,`Expected ${horizontal?'rightward':'downward'} precedence in ${JSON.stringify(view)}: ${source} -> ${target}`);checkedPrecedence++;
  }
  for(let i=0;i<laid.length;i++)for(let j=i+1;j<laid.length;j++)assert(!overlaps({...laid[i].position,...laid[i]},{...laid[j].position,...laid[j]}),`Overlapping cards: ${laid[i].id}/${laid[j].id}`);
  const geometry=blockGeometry(blocks,laid),roots=geometry.filter(b=>!b.parentId);

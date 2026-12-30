@@ -110,6 +110,19 @@ def detail_groups(groups):
 
 
 class ReadingExportTest(unittest.TestCase):
+    def test_branch_question_is_projected_once(self):
+        draft, inputs, records = fixture()
+        cue = {"question": "What does the measurement predict?", "source_refs": ["P2"]}
+        next(n for n in inputs["links"]["nodes"] if n["id"] == "R1")["motivation"] = cue
+        draft["ground_aliases"] = {inputs["ground"]["ground"][0]["id"]: ["examined measure"]}
+        def project():
+            doc = compile_stage(draft, inputs, records)["paper.reading.json"]
+            self.assertEqual(doc["ground_aliases"], draft["ground_aliases"])
+            return next(c for c in doc["cards"] if c["id"] == "R1")
+        self.assertEqual(project()["motivation"], cue)
+        draft["block_introductions"]["BR"]["text"] = cue["question"]
+        self.assertNotIn("motivation", project())
+
     def test_explicit_front_retention_reaches_reader_without_losing_raw_frame(self):
         draft, inputs, records = fixture()
         reading = compile_stage(draft, inputs, records)["paper.reading.json"]

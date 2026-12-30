@@ -5,7 +5,7 @@ import {projectCardDetails} from './detail-reading.js';
 import './detail-reading.css';
 import {headingType,cardConnections,RelatedStatements} from './DetailRelations.jsx';
 import './statements.css';
-import React, {useEffect,useMemo,useRef,useState} from 'react';
+import React, {useLayoutEffect,useEffect,useMemo,useRef,useState} from 'react';
 import {useUpdateNodeInternals} from '@xyflow/react';
 import ConnectionHandles from './ConnectionHandles.jsx';
 import {expressionParts,sameWording} from './expression-parts.js';
@@ -17,12 +17,14 @@ const stop=e=>e.stopPropagation();
 function Badge({badge}){return badge?.text?<span className={`badge ${badge.tone||''}`}>{badge.text}</span>:null;}
 function Term({id,text,data}){return data.model.grounds.has(id)?<button className="term nodrag nopan" data-ground-id={id} onClick={e=>{stop(e);data.onTerm(id)}}>{text}</button>:text;}
 function LinkedPart({part:p,data}){
+ if(p.ground_ids?.length===1&&!p.local_refs?.length&&!p.local_note&&!p.local_ref)
+   return <Term id={p.ground_ids[0]} text={p.text} data={data}/>;
  if(p.ground_ids?.length||p.local_refs?.length||p.local_note)return <button className="term nodrag nopan" onClick={e=>{stop(e);data.onPreview({label:p.text,ground_ids:p.ground_ids||[p.ground_id].filter(Boolean),local_refs:p.local_refs||[p.local_ref].filter(Boolean),local_note:p.local_note})}}>{p.text}</button>;
  if(p.local_ref)return <button className="local-ref nodrag nopan" onClick={e=>{stop(e);data.onPreview(p.local_ref)}}>{p.text}</button>;
  return p.ground_id?<Term id={p.ground_id} text={p.text} data={data}/>:p.text;
 }
 function InlineWords({text,terms,data}){
- const {parts}=expressionParts({expression:text,terms},data.model.grounds);
+ const {parts}=expressionParts({expression:text,terms},data.model.grounds,data.model.termIndex);
  return parts.map((p,i)=><LinkedPart key={i} part={p} data={data}/>);
 }
 
@@ -74,7 +76,7 @@ function Expression({row,data,compact=false}){
  const detail=row.semantic_payload?.frame?.v2;
  const strict=data.model.raw?.statement_grammar===2&&(row.v2||detail);
  const display=detail&&!strict ? {...row,expression:[detail.condition,detail.aspect,statementText(detail,detail.type),detail.qual].filter(Boolean).join(' · ')} : row;
- const {parts,statementRefs}=expressionParts(display,data.model.grounds);
+ const {parts,statementRefs}=expressionParts(display,data.model.grounds,data.model.termIndex);
  const terms=strict?.terms||row.terms;
  const words=text=><InlineWords text={text} terms={terms} data={data}/>;
  const badgeMatches=strict?.qual&&strict.qual===row.badge?.text;
@@ -133,15 +135,15 @@ function PurposeGroup({group,data,continued}){
      <InlineWords text={r.v2.a} terms={r.terms} data={data}/>
    </li>)}</ul>
    <div className="detail-text">
-     {[common.v2.condition,common.v2.aspect].filter(Boolean).map((s,i)=><span key={i} className="operand-context">{s}</span>)}
+     {[common.v2.condition,common.v2.aspect].filter(Boolean).map((s,i)=><span key={i} className="operand-context"><InlineWords text={s} terms={common.terms} data={data}/></span>)}
      <StructuredExpression row={common.v2} type={common.v2.type} data={data} full omitSubject terms={common.terms}/>
      {common.v2.qual&&<div className="operand-scope"><InlineWords text={common.v2.qual} terms={common.terms} data={data}/></div>}
    </div>
  </div>:peers.map(line);
  const List=group.arrangement==='sequence'?'ol':'ul';
  return <section className="detail-purpose" data-continued={continued||undefined} data-group-id={group.id} data-arrangement={group.arrangement}>
-   {group.label&&!continued&&<h4>{group.label}</h4>}
-   {group.scope&&<div className="detail-scope">{group.scope}</div>}
+   {group.label&&!continued&&<h4><InlineWords text={group.label} data={data}/></h4>}
+   {group.scope&&<div className="detail-scope"><InlineWords text={group.scope} data={data}/></div>}
    {group.arrangement?<List className="detail-entries">
      {group.rows.map((r,i)=><li key={r.id}>{i>0&&group.arrangement!=='sequence'&&
        <div className="rank-separator">{group.arrangement==='either'?'OR':'AT THE SAME TIME'}</div>}{line(r)}</li>)}
@@ -162,9 +164,9 @@ export function ReadingGroup({group,data,depth=0,path=group.id||group.label}){
    return <div data-group-id={group.id} data-detail-row={item.id} className="retained-details">
      <Badge badge={item.badge}/><EquationButtons refs={[...(group.equation_refs||[]),...(item.equation_refs||[])]} data={data}/>
      <DetailSelect id={target} label={item.expression} data={data}/>
-     {item.qualifier&&<p>{item.qualifier}</p>}
+     {item.qualifier&&<p><InlineWords text={item.qualifier} data={data}/></p>}
      {group.shared_settings?.map((r,i)=><div key={r.id||i} data-detail-row={r.id}><Expression row={r} data={data}/>
-       {r.qualifier&&<p>{r.qualifier}</p>}{r.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/settings/${r.id||i}/${g.id||j}`}/>)}</div>)}
+       {r.qualifier&&<p><InlineWords text={r.qualifier} data={data}/></p>}{r.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/settings/${r.id||i}/${g.id||j}`}/>)}</div>)}
      {item.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/${item.id}/${g.id||j}`}/>)}
      {group.children?.map(g=><ReadingGroup key={g.id} group={g} data={data} depth={depth+1} path={`${path}/${g.id}`}/>)}
    </div>;
@@ -172,14 +174,14 @@ export function ReadingGroup({group,data,depth=0,path=group.id||group.label}){
  const headingRow=group.label?[...rows.values()].find(r=>sameWording(r.expression,group.label)):null;
  const heading={...(headingRow||{expression:group.label||'Details'}),equation_refs:[...(group.equation_refs||[]),...(headingRow?.equation_refs||[])]};
  if(!rows.size&&!children.size&&!group.shared_settings?.length&&!group.connections?.length)return (group.coverage_statement||group.equation_refs?.length)?<div className="detail-row" data-group-id={group.id}><div className="detail-line"><span className="detail-text"><Expression row={heading} data={data}/></span><DetailSelect id={group.id} label={group.label} data={data}/></div></div>:null;
- if(headingRow&&rows.size===1&&!children.size&&!headingRow.reading_groups?.length&&!group.shared_settings?.length&&!group.connections?.length)return <div className="detail-row" data-group-id={group.id} data-detail-row={headingRow.id}><div className="detail-line"><span className="detail-text"><Expression row={heading} data={data}/></span><DetailSelect id={data.detailConnectable?.has(headingRow.id)?headingRow.id:group.id} label={headingRow.expression} data={data}/></div>{headingRow.qualifier&&<p>{headingRow.qualifier}</p>}</div>;
+ if(headingRow&&rows.size===1&&!children.size&&!headingRow.reading_groups?.length&&!group.shared_settings?.length&&!group.connections?.length)return <div className="detail-row" data-group-id={group.id} data-detail-row={headingRow.id}><div className="detail-line"><span className="detail-text"><Expression row={heading} data={data}/></span><DetailSelect id={data.detailConnectable?.has(headingRow.id)?headingRow.id:group.id} label={headingRow.expression} data={data}/></div>{headingRow.qualifier&&<p><InlineWords text={headingRow.qualifier} data={data}/></p>}</div>;
  const entries=order.filter(({row,group:child})=>{const item=rows.get(row);return item?(item!==headingRow||item.qualifier||item.reading_groups?.length):children.has(child);});
  const sequence=group.arrangement==='sequence'&&entries.length>1;
  const List=sequence?'ol':'ul';
  const arrangementLabel=group.arrangement==='sequence'&&!sequence?null:ranks[group.arrangement];
  return <details className="reading-group nodrag nopan" data-group-id={group.id} data-arrangement={group.arrangement||'independent'} open={!!data.panels?.[path]}><summary data-detail-row={headingRow?.id} onClick={e=>{stop(e);e.preventDefault();data.onPanelToggle(path,!data.panels?.[path])}}><span className="group-heading"><span className="detail-text"><Expression row={heading} data={data}/>{arrangementLabel&&<small>{arrangementLabel}</small>}</span><DetailSelect id={group.id||headingRow?.id} label={group.label} data={data}/></span></summary>{data.panels?.[path]&&<div className="group-content">
- {group.shared_settings?.map((r,i)=><div className="shared-setting" data-detail-row={r.id} key={r.id||i}><div className="detail-line"><span className="detail-text"><Expression row={r} data={data}/></span><DetailSelect id={r.id} label={r.expression} data={data}/></div>{r.qualifier&&<p>{r.qualifier}</p>}{r.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/settings/${r.id||i}/${g.id||j}`}/>)}</div>)}
- <List className="detail-entries">{entries.map(({row,group:child},i)=>{const item=rows.get(row),nested=children.get(child);return <li key={row??child??i}>{i>0&&group.arrangement==='either'&&<div className="rank-separator">OR</div>}{item&&<div className="detail-row" data-detail-row={item.id}><div className="detail-line"><span className="detail-text">{item!==headingRow&&<Expression row={item} data={data}/>}</span><DetailSelect id={item.id} label={item.expression} data={data}/></div>{item.qualifier&&<p>{item.qualifier}</p>}{item.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/${row}/${g.id||j}`}/>)}</div>}{nested&&<ReadingGroup group={nested} data={data} depth={depth+1} path={`${path}/${child}`}/>}</li>})}</List></div>}</details>;
+ {group.shared_settings?.map((r,i)=><div className="shared-setting" data-detail-row={r.id} key={r.id||i}><div className="detail-line"><span className="detail-text"><Expression row={r} data={data}/></span><DetailSelect id={r.id} label={r.expression} data={data}/></div>{r.qualifier&&<p><InlineWords text={r.qualifier} data={data}/></p>}{r.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/settings/${r.id||i}/${g.id||j}`}/>)}</div>)}
+ <List className="detail-entries">{entries.map(({row,group:child},i)=>{const item=rows.get(row),nested=children.get(child);return <li key={row??child??i}>{i>0&&group.arrangement==='either'&&<div className="rank-separator">OR</div>}{item&&<div className="detail-row" data-detail-row={item.id}><div className="detail-line"><span className="detail-text">{item!==headingRow&&<Expression row={item} data={data}/>}</span><DetailSelect id={item.id} label={item.expression} data={data}/></div>{item.qualifier&&<p><InlineWords text={item.qualifier} data={data}/></p>}{item.reading_groups?.map((g,j)=><ReadingGroup key={g.id||j} group={g} data={data} depth={depth+1} path={`${path}/${row}/${g.id||j}`}/>)}</div>}{nested&&<ReadingGroup group={nested} data={data} depth={depth+1} path={`${path}/${child}`}/>}</li>})}</List></div>}</details>;
 }
 export default function ReadingCard({data}){
  const {flipped,onFlip,onSource,onExpand,onFocus,model}=data;
@@ -226,15 +228,24 @@ export default function ReadingCard({data}){
  },[]);
  useEffect(()=>{setSelectedDetail(null)},[card.id,data.panels?.details]);
  const update=useUpdateNodeInternals();useEffect(()=>{update(card.id)},[data.horizontal,data.compact,card.id,update]);
+ useLayoutEffect(()=>{
+   const seen=new Set();
+   for(const element of article.current.querySelectorAll('[data-ground-id]')){
+     const id=element.dataset.groundId;
+     element.classList.toggle('repeated-term',seen.has(id));
+     if(!element.closest('details:not([open]) > :not(summary)'))seen.add(id);
+   }
+ },[card,flipped,data.panels,hasDetails]);
  const shared=!flipped&&model.raw?.statement_grammar===2&&card.v2?.rows?.length?card.v2.condition:null;
  return <article ref={article} className={'card '+(data.focused?'focused-card ':'')+(data.compact?'compact ':'')+(data.familyMember?'family-member ':'')+(card.issues?.length?'issue':'')} data-card-id={card.id}><ConnectionHandles/>
+ {card.motivation&&<div className="branch-question nodrag nopan"><InlineWords text={card.motivation.question} data={viewData}/></div>}
  <div className={'card-heading'+(shared?' with-condition':'')}>
    <span>{card.v2?.type?headingType(card):card.role==='question'?'Question':card.part==='background'?'Background':card.role==='finding'?'Finding':card.part==='methods'?'Method':'Claim'}{data.focused&&<span className="focus-label">Focus</span>}</span>
    {shared&&<span className="statement-condition"><Expression row={{expression:shared,terms:card.v2.terms||card.front_terms}} data={viewData}/></span>}
    <span className="drag-grip">⠿</span>
  </div>
  <div data-detail-front="front" className="face nodrag nopan" role="button" tabIndex={0} aria-label={`${flipped?'Show semantic view':'Show natural wording'}: ${card.title}`} onClick={onFlip} onKeyDown={e=>{if(e.target===e.currentTarget&&['Enter',' '].includes(e.key)){e.preventDefault();onFlip()}}}>
- {flipped?<h2>{card.natural}<EquationButtons refs={card.equation_refs} data={data}/></h2>:card.v2?.rows?.length?<StatementFront card={card} data={viewData}/>:<h2 className="semantic-front"><Expression row={{expression:card.semantic_front,terms:card.front_terms,equation_refs:card.equation_refs}} data={data}/></h2>}{(flipped||!card.v2?.rows?.length)&&<Badge badge={card.badge}/>}{flipped&&<small className="face-label">Natural wording</small>}</div>
+ {flipped?<h2><InlineWords text={card.natural} terms={card.front_terms} data={viewData}/><EquationButtons refs={card.equation_refs} data={data}/></h2>:card.v2?.rows?.length?<StatementFront card={card} data={viewData}/>:<h2 className="semantic-front"><Expression row={{expression:card.semantic_front,terms:card.front_terms,equation_refs:card.equation_refs}} data={data}/></h2>}{(flipped||!card.v2?.rows?.length)&&<Badge badge={card.badge}/>}{flipped&&<small className="face-label">Natural wording</small>}</div>
  <div className="actions nodrag nopan"><div className="actions-left">{hasDetails&&<button className="details-toggle" aria-expanded={!!data.panels?.details} aria-controls={`details-${card.id}`} onClick={()=>data.onPanelToggle('details',!data.panels?.details)}>Details</button>}</div><div className="actions-right"><button onClick={onFocus}>Focus</button><button onClick={onSource}>Source</button></div></div>
  {!!card.children?.length&&(data.expanded||!data.childrenVisible)&&<div className="expansion-control actions nodrag nopan"><button className="expand" onClick={onExpand}>{data.expanded?'Hide children':`Show children (${data.expandCount??card.children.length})`} ↗</button>{data.moreChildren>0&&<button onClick={data.onShowAll}>Show {data.moreChildren} more</button>}{card.children.length>1&&ranks[card.arrangement]&&<small>{ranks[card.arrangement]}</small>}</div>}
  {!!data.answerCount&&<div className="actions nodrag nopan"><button onClick={data.onAnswers}>Answers ({data.answerCount})</button></div>}
@@ -242,13 +253,37 @@ export default function ReadingCard({data}){
  {hasDetails&&data.panels?.details&&<div id={`details-${card.id}`} className="card-details nodrag nopan"><div className="detail-scroll nowheel"><div ref={content} className="detail-surface">
    <DetailConnections container={content} panels={data.panels} projection={card.detail_projection} selected={selectedDetail}/>
    {deep.map(({value,terms},i)=><div key={i} className={'detail-row'+(revealed?.index===i?' selected-statement':'')}>
-     <div className="statement-aspect">{value.label}</div>
+     <div className="statement-aspect"><InlineWords text={value.label} terms={terms} data={viewData}/></div>
      <Operand value={value} depth={0} terms={terms||card.front_terms} full data={viewData}/>
    </div>)}
    {card.details?.map((g,i)=>card.detail_plan?<PurposeGroup key={g.id} group={g} continued={i>0&&!!g.scope&&card.details[i-1].label===g.label} data={detailData}/>:<ReadingGroup key={i} group={g} data={detailData}/>)}
    <RelatedStatements items={namedLinks} data={viewData}/>
  </div></div></div>}
  {!!data.internal?.length&&<details className="card-details nodrag nopan"><summary>Connections inside</summary>{data.internal.map(({link},i)=><button className="related-ref" key={i} onClick={()=>data.onRelation(link)}>{link.relation}</button>)}</details>}
- {!!card.issues?.length&&<details className="issue-detail nodrag nopan"><summary>About this claim</summary>{card.issues.map(id=><p key={id}>{model.raw.issues?.find(x=>x.id===id)?.reason||id}</p>)}</details>}
+ {!!card.issues?.length&&<details className="issue-detail nodrag nopan"><summary>About this claim</summary>{card.issues.map(id=><p key={id}><InlineWords text={model.raw.issues?.find(x=>x.id===id)?.reason||id} data={data}/></p>)}</details>}
+ {data.onResize&&<WidthHandle data={data}/>}
  </article>;
+}
+
+function WidthHandle({data}){
+ const drag=useRef(null);
+ return <button type="button" className="card-width-handle nodrag nopan" aria-label="Resize card"
+   title="Drag to resize · Double-click or Home to reset"
+   onPointerDown={event=>{
+    if(event.button!==0)return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const box=event.currentTarget.closest('article');
+    drag.current={x:event.clientX,width:box.offsetWidth,scale:box.getBoundingClientRect().width/box.offsetWidth};
+   }}
+   onPointerCancel={()=>{drag.current=null;}}
+   onPointerUp={event=>{
+     const d=drag.current;drag.current=null;
+     if(d&&Math.abs(event.clientX-d.x)>2)data.onResize(d.width+(event.clientX-d.x)/d.scale);
+   }}
+   onDoubleClick={()=>data.onResize(null)}
+   onKeyDown={e=>{
+    if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    data.onResize(e.key==='Home'?null:e.currentTarget.closest('article').offsetWidth+(e.key==='ArrowLeft'?-20:20));
+   }}/>;
 }
